@@ -1,0 +1,45 @@
+{
+  "annotations": {
+    "changelogDate": "20260330110740",
+    "enableAudit": true
+  },
+  "applications": ["*"],
+  "documentation": "TICKET COMMENT\\nA single message in the ticket's conversation thread.\\nMatches Section 3.4 (Communication Management) of the SRS.\\n\\nisInternal = true  → visible to staff only (internal note).\\nShows with yellow highlight in the UI.\\nisInternal = false → visible to both staff and the client.\\n\\nThis single flag replaces two separate comment tables and\\nkeeps the full conversation in one ordered thread.\\n\\n@EnableAudit: comment edits and deletions are tracked so\\nthere is always a complete record of what was communicated\\nand when — required by audit and SLA compliance rules.",
+  "dto": "mapstruct",
+  "fields": [
+    {
+      "fieldName": "content",
+      "fieldType": "TextBlob",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "isInternal",
+      "fieldType": "Boolean",
+      "fieldValidateRules": ["required"]
+    }
+  ],
+  "jpaMetamodelFiltering": true,
+  "name": "TicketComment",
+  "pagination": "infinite-scroll",
+  "relationships": [
+    {
+      "otherEntityField": "email",
+      "otherEntityName": "userProfile",
+      "relationshipName": "author",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required"
+    },
+    {
+      "otherEntityField": "ticketNumber",
+      "otherEntityName": "ticket",
+      "otherEntityRelationshipName": "comments",
+      "relationshipName": "ticket",
+      "relationshipSide": "right",
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required"
+    }
+  ],
+  "searchEngine": "elasticsearch",
+  "service": "serviceImpl"
+}

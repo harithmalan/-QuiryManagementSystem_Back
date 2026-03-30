@@ -1,0 +1,60 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (entityAuditEvent(); as entityAuditEventRef) {
+      <div>
+        <h2 data-cy="entityAuditEventDetailsHeading">
+          <span jhiTranslate="quieryMsApp.entityAuditEvent.detail.title">Entity Audit Event</span>
+        </h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ entityAuditEventRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.entityAuditEvent.entityId">Entity Id</span></dt>
+          <dd>
+            <span>{{ entityAuditEventRef.entityId }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.entityAuditEvent.entityType">Entity Type</span></dt>
+          <dd>
+            <span>{{ entityAuditEventRef.entityType }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.entityAuditEvent.action">Action</span></dt>
+          <dd>
+            <span>{{ entityAuditEventRef.action }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.entityAuditEvent.entityValue">Entity Value</span></dt>
+          <dd>
+            <span>{{ entityAuditEventRef.entityValue }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.entityAuditEvent.commitVersion">Commit Version</span></dt>
+          <dd>
+            <span>{{ entityAuditEventRef.commitVersion }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.entityAuditEvent.modifiedBy">Modified By</span></dt>
+          <dd>
+            <span>{{ entityAuditEventRef.modifiedBy }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.entityAuditEvent.modifiedDate">Modified Date</span></dt>
+          <dd>
+            <span>{{ entityAuditEventRef.modifiedDate | formatMediumDatetime }}</span>
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Back</span>
+        </button>
+
+        <button type="button" [routerLink]="['/entity-audit-event', entityAuditEventRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Edit</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

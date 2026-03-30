@@ -1,0 +1,9 @@
+{
+  "quieryMsApp": {
+    "AttachmentSource": {
+      "null": "",
+      "TICKET": "TICKET",
+      "COMMENT": "COMMENT"
+    }
+  }
+}

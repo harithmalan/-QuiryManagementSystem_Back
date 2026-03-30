@@ -1,0 +1,87 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (escalationLog(); as escalationLogRef) {
+      <div>
+        <h2 data-cy="escalationLogDetailsHeading"><span jhiTranslate="quieryMsApp.escalationLog.detail.title">Escalation Log</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ escalationLogRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.escalationLog.fromLevel">From Level</span></dt>
+          <dd>
+            <span [jhiTranslate]="'quieryMsApp.InquiryLevel.' + (escalationLogRef.fromLevel ?? 'null')">{{
+              { null: '', LEVEL_1: 'LEVEL_1', LEVEL_2: 'LEVEL_2', LEVEL_3: 'LEVEL_3' }[escalationLogRef.fromLevel ?? 'null']
+            }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.escalationLog.toLevel">To Level</span></dt>
+          <dd>
+            <span [jhiTranslate]="'quieryMsApp.InquiryLevel.' + (escalationLogRef.toLevel ?? 'null')">{{
+              { null: '', LEVEL_1: 'LEVEL_1', LEVEL_2: 'LEVEL_2', LEVEL_3: 'LEVEL_3' }[escalationLogRef.toLevel ?? 'null']
+            }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.escalationLog.reason">Reason</span></dt>
+          <dd>
+            <span [jhiTranslate]="'quieryMsApp.EscalationReason.' + (escalationLogRef.reason ?? 'null')">{{
+              {
+                null: '',
+                UNRESOLVED_WITHIN_SLA: 'UNRESOLVED_WITHIN_SLA',
+                REQUIRES_HIGHER_EXPERTISE: 'REQUIRES_HIGHER_EXPERTISE',
+                CLIENT_REQUEST: 'CLIENT_REQUEST',
+                CRITICAL_IMPACT: 'CRITICAL_IMPACT',
+                RECURRING_ISSUE: 'RECURRING_ISSUE',
+              }[escalationLogRef.reason ?? 'null']
+            }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.escalationLog.details">Details</span></dt>
+          <dd>
+            <span>{{ escalationLogRef.details }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.escalationLog.escalatedAt">Escalated At</span></dt>
+          <dd>
+            <span>{{ escalationLogRef.escalatedAt | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.escalationLog.escalatedBy">Escalated By</span></dt>
+          <dd>
+            @if (escalationLog()!.escalatedBy) {
+              <div>
+                <a [routerLink]="['/user-profile', escalationLog()!.escalatedBy?.id, 'view']">{{ escalationLogRef.escalatedBy?.email }}</a>
+              </div>
+            }
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.escalationLog.assignedTo">Assigned To</span></dt>
+          <dd>
+            @if (escalationLog()!.assignedTo) {
+              <div>
+                <a [routerLink]="['/user-profile', escalationLog()!.assignedTo?.id, 'view']">{{ escalationLogRef.assignedTo?.email }}</a>
+              </div>
+            }
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.escalationLog.ticket">Ticket</span></dt>
+          <dd>
+            @if (escalationLog()!.ticket) {
+              <div>
+                <a [routerLink]="['/ticket', escalationLog()!.ticket?.id, 'view']">{{ escalationLogRef.ticket?.ticketNumber }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Back</span>
+        </button>
+
+        <button type="button" [routerLink]="['/escalation-log', escalationLogRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Edit</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

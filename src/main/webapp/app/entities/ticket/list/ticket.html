@@ -1,0 +1,336 @@
+<div>
+  <h2 id="page-heading" data-cy="TicketHeading">
+    <span jhiTranslate="quieryMsApp.ticket.home.title">Tickets</span>
+
+    <div class="d-flex justify-content-end">
+      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
+        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+        <span jhiTranslate="quieryMsApp.ticket.home.refreshListLabel">Refresh list</span>
+      </button>
+
+      <button
+        id="jh-create-entity"
+        data-cy="entityCreateButton"
+        class="btn btn-primary jh-create-entity create-ticket"
+        [routerLink]="['/ticket/new']"
+      >
+        <fa-icon icon="plus" />
+        <span class="hidden-sm-down" jhiTranslate="quieryMsApp.ticket.home.createLabel">Create a new Ticket</span>
+      </button>
+    </div>
+  </h2>
+
+  <jhi-alert-error />
+
+  <jhi-alert />
+
+  <form name="searchForm" class="row row-cols-sm-auto align-items-center">
+    <div class="col-sm-12">
+      <div class="input-group w-100 mt-3">
+        <label class="visually-hidden" for="currentSearch" jhiTranslate="quieryMsApp.ticket.home.search">Search for Ticket</label>
+        <input
+          type="text"
+          class="form-control"
+          [(ngModel)]="currentSearch"
+          id="currentSearch"
+          name="currentSearch"
+          placeholder="{{ 'quieryMsApp.ticket.home.search' | translate }}"
+        />
+
+        <button class="btn btn-info" (click)="search(currentSearch())">
+          <fa-icon icon="search" />
+        </button>
+
+        @if (currentSearch()) {
+          <button class="btn btn-danger" (click)="search('')">
+            <fa-icon icon="trash-alt" />
+          </button>
+        }
+      </div>
+    </div>
+  </form>
+
+  <jhi-filter [filters]="filters" />
+
+  @if (tickets().length === 0) {
+    <div class="alert alert-warning" id="no-result">
+      <span jhiTranslate="quieryMsApp.ticket.home.notFound">No Tickets found</span>
+    </div>
+  } @else {
+    <div class="table-responsive table-entities" id="entities">
+      <table class="table table-striped" aria-describedby="page-heading">
+        <thead>
+          <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
+            <th scope="col" jhiSortBy="id">
+              <div class="d-flex">
+                <span jhiTranslate="global.field.id">ID</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="ticketNumber">
+              <div class="d-flex">
+                <span jhiTranslate="quieryMsApp.ticket.ticketNumber">Ticket Number</span>
+                @if (!currentSearch()) {
+                  <fa-icon class="p-1" icon="sort" />
+                }
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="title">
+              <div class="d-flex">
+                <span jhiTranslate="quieryMsApp.ticket.title">Title</span>
+                @if (!currentSearch()) {
+                  <fa-icon class="p-1" icon="sort" />
+                }
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="description">
+              <div class="d-flex">
+                <span jhiTranslate="quieryMsApp.ticket.description">Description</span>
+                @if (!currentSearch()) {
+                  <fa-icon class="p-1" icon="sort" />
+                }
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="category">
+              <div class="d-flex">
+                <span jhiTranslate="quieryMsApp.ticket.category">Category</span>
+                @if (!currentSearch()) {
+                  <fa-icon class="p-1" icon="sort" />
+                }
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="priority">
+              <div class="d-flex">
+                <span jhiTranslate="quieryMsApp.ticket.priority">Priority</span>
+                @if (!currentSearch()) {
+                  <fa-icon class="p-1" icon="sort" />
+                }
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="status">
+              <div class="d-flex">
+                <span jhiTranslate="quieryMsApp.ticket.status">Status</span>
+                @if (!currentSearch()) {
+                  <fa-icon class="p-1" icon="sort" />
+                }
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="inquiryLevel">
+              <div class="d-flex">
+                <span jhiTranslate="quieryMsApp.ticket.inquiryLevel">Inquiry Level</span>
+                @if (!currentSearch()) {
+                  <fa-icon class="p-1" icon="sort" />
+                }
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="slaDeadline">
+              <div class="d-flex">
+                <span jhiTranslate="quieryMsApp.ticket.slaDeadline">Sla Deadline</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="resolvedAt">
+              <div class="d-flex">
+                <span jhiTranslate="quieryMsApp.ticket.resolvedAt">Resolved At</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="closedAt">
+              <div class="d-flex">
+                <span jhiTranslate="quieryMsApp.ticket.closedAt">Closed At</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="resolutionDetails">
+              <div class="d-flex">
+                <span jhiTranslate="quieryMsApp.ticket.resolutionDetails">Resolution Details</span>
+                @if (!currentSearch()) {
+                  <fa-icon class="p-1" icon="sort" />
+                }
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="clientConfirmed">
+              <div class="d-flex">
+                <span jhiTranslate="quieryMsApp.ticket.clientConfirmed">Client Confirmed</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="reopenReason">
+              <div class="d-flex">
+                <span jhiTranslate="quieryMsApp.ticket.reopenReason">Reopen Reason</span>
+                @if (!currentSearch()) {
+                  <fa-icon class="p-1" icon="sort" />
+                }
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="project.projectName">
+              <div class="d-flex">
+                <span jhiTranslate="quieryMsApp.ticket.project">Project</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="client.companyName">
+              <div class="d-flex">
+                <span jhiTranslate="quieryMsApp.ticket.client">Client</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="createdBy.email">
+              <div class="d-flex">
+                <span jhiTranslate="quieryMsApp.ticket.createdBy">Created By</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="assignedTo.email">
+              <div class="d-flex">
+                <span jhiTranslate="quieryMsApp.ticket.assignedTo">Assigned To</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (ticket of tickets(); track trackId(ticket)) {
+            <tr data-cy="entityTable">
+              <td>
+                <a [routerLink]="['/ticket', ticket.id, 'view']">{{ ticket.id }}</a>
+              </td>
+              <td>{{ ticket.ticketNumber }}</td>
+              <td>{{ ticket.title }}</td>
+              <td>{{ ticket.description }}</td>
+              <td [jhiTranslate]="'quieryMsApp.TicketCategory.' + (ticket.category ?? 'null')">
+                {{
+                  {
+                    null: '',
+                    BUG_DEFECT: 'BUG_DEFECT',
+                    USER_SUPPORT: 'USER_SUPPORT',
+                    ACCESS_ISSUE: 'ACCESS_ISSUE',
+                    PERFORMANCE_ISSUE: 'PERFORMANCE_ISSUE',
+                    CONFIGURATION_ISSUE: 'CONFIGURATION_ISSUE',
+                    DATA_ISSUE: 'DATA_ISSUE',
+                    ENHANCEMENT_REQUEST: 'ENHANCEMENT_REQUEST',
+                    INFRASTRUCTURE_ISSUE: 'INFRASTRUCTURE_ISSUE',
+                  }[ticket.category ?? 'null']
+                }}
+              </td>
+              <td [jhiTranslate]="'quieryMsApp.TicketPriority.' + (ticket.priority ?? 'null')">
+                {{ { null: '', LOW: 'LOW', MEDIUM: 'MEDIUM', HIGH: 'HIGH', CRITICAL: 'CRITICAL' }[ticket.priority ?? 'null'] }}
+              </td>
+              <td [jhiTranslate]="'quieryMsApp.TicketStatus.' + (ticket.status ?? 'null')">
+                {{
+                  {
+                    null: '',
+                    NEW: 'NEW',
+                    UNDER_REVIEW: 'UNDER_REVIEW',
+                    ASSIGNED: 'ASSIGNED',
+                    IN_PROGRESS: 'IN_PROGRESS',
+                    WAITING_FOR_CLIENT: 'WAITING_FOR_CLIENT',
+                    ESCALATED: 'ESCALATED',
+                    RESOLVED: 'RESOLVED',
+                    CLOSED: 'CLOSED',
+                    REOPENED: 'REOPENED',
+                  }[ticket.status ?? 'null']
+                }}
+              </td>
+              <td [jhiTranslate]="'quieryMsApp.InquiryLevel.' + (ticket.inquiryLevel ?? 'null')">
+                {{ { null: '', LEVEL_1: 'LEVEL_1', LEVEL_2: 'LEVEL_2', LEVEL_3: 'LEVEL_3' }[ticket.inquiryLevel ?? 'null'] }}
+              </td>
+              <td>{{ ticket.slaDeadline | formatMediumDatetime }}</td>
+              <td>{{ ticket.resolvedAt | formatMediumDatetime }}</td>
+              <td>{{ ticket.closedAt | formatMediumDatetime }}</td>
+              <td>{{ ticket.resolutionDetails }}</td>
+              <td>{{ ticket.clientConfirmed }}</td>
+              <td>{{ ticket.reopenReason }}</td>
+              <td>
+                @if (ticket.project) {
+                  <div>
+                    <a [routerLink]="['/project', ticket.project.id, 'view']">{{ ticket.project.projectName }}</a>
+                  </div>
+                }
+              </td>
+              <td>
+                @if (ticket.client) {
+                  <div>
+                    <a [routerLink]="['/client', ticket.client.id, 'view']">{{ ticket.client.companyName }}</a>
+                  </div>
+                }
+              </td>
+              <td>
+                @if (ticket.createdBy) {
+                  <div>
+                    <a [routerLink]="['/user-profile', ticket.createdBy.id, 'view']">{{ ticket.createdBy.email }}</a>
+                  </div>
+                }
+              </td>
+              <td>
+                @if (ticket.assignedTo) {
+                  <div>
+                    <a [routerLink]="['/user-profile', ticket.assignedTo.id, 'view']">{{ ticket.assignedTo.email }}</a>
+                  </div>
+                }
+              </td>
+              <td class="text-end">
+                <div class="btn-group">
+                  <button
+                    type="submit"
+                    [routerLink]="['/escalation-log']"
+                    [queryParams]="{ 'filter[ticketId.in]': ticket.id }"
+                    class="btn btn-info btn-sm"
+                    data-cy="filterOtherEntityButton"
+                  >
+                    <fa-icon icon="eye" />
+                    <span
+                      class="d-none d-md-inline"
+                      jhiTranslate="entity.action.show"
+                      [translateValues]="{ otherEntity: ('quieryMsApp.ticket.escalations' | translate) }"
+                      >Show Escalations</span
+                    >
+                  </button>
+                  <a [routerLink]="['/ticket', ticket.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
+                    <fa-icon icon="eye" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.view">View</span>
+                  </a>
+
+                  <a [routerLink]="['/ticket', ticket.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
+                    <fa-icon icon="pencil-alt" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Edit</span>
+                  </a>
+
+                  <button type="submit" (click)="delete(ticket)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
+                    <fa-icon icon="times" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Delete</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  @if (tickets().length > 0) {
+    <div>
+      <div class="d-flex justify-content-center">
+        <jhi-item-count [params]="{ page: page(), totalItems: totalItems(), itemsPerPage: itemsPerPage() }" />
+      </div>
+
+      <div class="d-flex justify-content-center">
+        <ngb-pagination
+          [collectionSize]="totalItems()"
+          [page]="page()"
+          [pageSize]="itemsPerPage()"
+          [maxSize]="5"
+          [rotate]="true"
+          [boundaryLinks]="true"
+          (pageChange)="navigateToPage($event)"
+        />
+      </div>
+    </div>
+  }
+</div>

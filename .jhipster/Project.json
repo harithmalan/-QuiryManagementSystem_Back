@@ -1,0 +1,56 @@
+{
+  "annotations": {
+    "changelogDate": "20260330110737",
+    "enableAudit": true
+  },
+  "applications": ["*"],
+  "documentation": "PROJECT\\nA specific software product delivered to a Client.\\nMatches Section 3.1 (Link projects to clients) of the SRS.\\n\\nTickets are always raised against a Project, not just a Client.\\nThis lets reporting identify which product has the most issues.\\n\\n@EnableAudit: tracks project name changes, go-live date\\nupdates, and active/inactive status changes over time.",
+  "dto": "mapstruct",
+  "fields": [
+    {
+      "fieldName": "projectName",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "minlength", "maxlength"],
+      "fieldValidateRulesMaxlength": "150",
+      "fieldValidateRulesMinlength": "2"
+    },
+    {
+      "fieldName": "projectCode",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "unique", "maxlength"],
+      "fieldValidateRulesMaxlength": "50"
+    },
+    {
+      "fieldName": "description",
+      "fieldType": "TextBlob"
+    },
+    {
+      "fieldName": "startDate",
+      "fieldType": "LocalDate"
+    },
+    {
+      "fieldName": "goLiveDate",
+      "fieldType": "LocalDate"
+    },
+    {
+      "fieldName": "isActive",
+      "fieldType": "Boolean",
+      "fieldValidateRules": ["required"]
+    }
+  ],
+  "jpaMetamodelFiltering": true,
+  "name": "Project",
+  "pagination": "pagination",
+  "relationships": [
+    {
+      "otherEntityField": "companyName",
+      "otherEntityName": "client",
+      "relationshipName": "client",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required"
+    }
+  ],
+  "searchEngine": "elasticsearch",
+  "service": "serviceImpl"
+}

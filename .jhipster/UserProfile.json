@@ -1,0 +1,72 @@
+{
+  "annotations": {
+    "changelogDate": "20260330110738",
+    "enableAudit": true
+  },
+  "applications": ["*"],
+  "documentation": "USER PROFILE\\nApplication-level user data linked to Keycloak accounts.\\n\\nKeycloak manages authentication (login, password, MFA, roles).\\nUserProfile stores the business data your app needs — name,\\ndepartment, which client they belong to (if external).\\n\\nkeycloakId is the bridge: stores Keycloak's internal UUID\\nso the app can look up the profile for any logged-in user.\\n\\nInternal staff (GeoEDGE employees): client field is null.\\nExternal users (client contacts): client field is set.\\n\\n@EnableAudit: tracks department changes, role reassignments,\\nand account deactivations for compliance and HR audit trails.",
+  "dto": "mapstruct",
+  "fields": [
+    {
+      "fieldName": "keycloakId",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "unique", "maxlength"],
+      "fieldValidateRulesMaxlength": "36"
+    },
+    {
+      "fieldName": "firstName",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "maxlength"],
+      "fieldValidateRulesMaxlength": "50"
+    },
+    {
+      "fieldName": "lastName",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "maxlength"],
+      "fieldValidateRulesMaxlength": "50"
+    },
+    {
+      "fieldName": "email",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "unique", "maxlength"],
+      "fieldValidateRulesMaxlength": "100"
+    },
+    {
+      "fieldName": "phone",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "20"
+    },
+    {
+      "fieldName": "department",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "100"
+    },
+    {
+      "fieldName": "jobTitle",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "100"
+    },
+    {
+      "fieldName": "isActive",
+      "fieldType": "Boolean",
+      "fieldValidateRules": ["required"]
+    }
+  ],
+  "jpaMetamodelFiltering": true,
+  "name": "UserProfile",
+  "pagination": "pagination",
+  "relationships": [
+    {
+      "otherEntityField": "companyName",
+      "otherEntityName": "client",
+      "relationshipName": "client",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "searchEngine": "elasticsearch",
+  "service": "serviceImpl"
+}

@@ -1,0 +1,62 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (project(); as projectRef) {
+      <div>
+        <h2 data-cy="projectDetailsHeading"><span jhiTranslate="quieryMsApp.project.detail.title">Project</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ projectRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.project.projectName">Project Name</span></dt>
+          <dd>
+            <span>{{ projectRef.projectName }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.project.projectCode">Project Code</span></dt>
+          <dd>
+            <span>{{ projectRef.projectCode }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.project.description">Description</span></dt>
+          <dd>
+            <span>{{ projectRef.description }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.project.startDate">Start Date</span></dt>
+          <dd>
+            <span>{{ projectRef.startDate | formatMediumDate }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.project.goLiveDate">Go Live Date</span></dt>
+          <dd>
+            <span>{{ projectRef.goLiveDate | formatMediumDate }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.project.isActive">Is Active</span></dt>
+          <dd>
+            <span>{{ projectRef.isActive }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.project.client">Client</span></dt>
+          <dd>
+            @if (project()!.client) {
+              <div>
+                <a [routerLink]="['/client', project()!.client?.id, 'view']">{{ projectRef.client?.companyName }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Back</span>
+        </button>
+
+        <button type="button" [routerLink]="['/project', projectRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Edit</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

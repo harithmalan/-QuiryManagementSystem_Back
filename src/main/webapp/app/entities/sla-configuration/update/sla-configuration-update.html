@@ -1,0 +1,137 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2
+        id="jhi-sla-configuration-heading"
+        data-cy="SlaConfigurationCreateUpdateHeading"
+        jhiTranslate="quieryMsApp.slaConfiguration.home.createOrEditLabel"
+      >
+        Create or edit a Sla Configuration
+      </h2>
+
+      <div>
+        <jhi-alert-error />
+
+        @if (editForm.controls.id.value !== null) {
+          <div class="mb-3">
+            <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
+            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+          </div>
+        }
+
+        @let priorityRef = editForm.get('priority')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_priority" jhiTranslate="quieryMsApp.slaConfiguration.priority">Priority</label>
+          <select class="form-control" name="priority" formControlName="priority" id="field_priority" data-cy="priority">
+            <option [ngValue]="null">{{ 'quieryMsApp.TicketPriority.null' | translate }}</option>
+            @for (ticketPriority of ticketPriorityValues; track $index) {
+              <option [value]="ticketPriority">{{ 'quieryMsApp.TicketPriority.' + ticketPriority | translate }}</option>
+            }
+          </select>
+          @if (priorityRef.invalid && (priorityRef.dirty || priorityRef.touched)) {
+            <div>
+              @if (editForm.get('priority')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let responseHoursRef = editForm.get('responseHours')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_responseHours" jhiTranslate="quieryMsApp.slaConfiguration.responseHours"
+            >Response Hours</label
+          >
+          <input
+            type="number"
+            class="form-control"
+            name="responseHours"
+            id="field_responseHours"
+            data-cy="responseHours"
+            formControlName="responseHours"
+          />
+          @if (responseHoursRef.invalid && (responseHoursRef.dirty || responseHoursRef.touched)) {
+            <div>
+              @if (editForm.get('responseHours')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+              @if (editForm.get('responseHours')?.errors?.min) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.min" [translateValues]="{ min: '1' }"
+                  >This field should be at least 1.</small
+                >
+              }
+              <small
+                class="form-text text-danger"
+                [hidden]="!editForm.get('responseHours')?.errors?.number"
+                jhiTranslate="entity.validation.number"
+                >This field should be a number.</small
+              >
+            </div>
+          }
+        </div>
+
+        @let resolutionHoursRef = editForm.get('resolutionHours')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_resolutionHours" jhiTranslate="quieryMsApp.slaConfiguration.resolutionHours"
+            >Resolution Hours</label
+          >
+          <input
+            type="number"
+            class="form-control"
+            name="resolutionHours"
+            id="field_resolutionHours"
+            data-cy="resolutionHours"
+            formControlName="resolutionHours"
+          />
+          @if (resolutionHoursRef.invalid && (resolutionHoursRef.dirty || resolutionHoursRef.touched)) {
+            <div>
+              @if (editForm.get('resolutionHours')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+              @if (editForm.get('resolutionHours')?.errors?.min) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.min" [translateValues]="{ min: '1' }"
+                  >This field should be at least 1.</small
+                >
+              }
+              <small
+                class="form-text text-danger"
+                [hidden]="!editForm.get('resolutionHours')?.errors?.number"
+                jhiTranslate="entity.validation.number"
+                >This field should be a number.</small
+              >
+            </div>
+          }
+        </div>
+
+        @let isActiveRef = editForm.get('isActive')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_isActive" jhiTranslate="quieryMsApp.slaConfiguration.isActive">Is Active</label>
+          <input type="checkbox" class="form-check" name="isActive" id="field_isActive" data-cy="isActive" formControlName="isActive" />
+          @if (isActiveRef.invalid && (isActiveRef.dirty || isActiveRef.touched)) {
+            <div>
+              @if (editForm.get('isActive')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Cancel</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving()"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Save</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

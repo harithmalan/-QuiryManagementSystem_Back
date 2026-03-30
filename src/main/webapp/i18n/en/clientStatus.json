@@ -1,0 +1,9 @@
+{
+  "quieryMsApp": {
+    "ClientStatus": {
+      "null": "",
+      "ACTIVE": "ACTIVE",
+      "INACTIVE": "INACTIVE"
+    }
+  }
+}

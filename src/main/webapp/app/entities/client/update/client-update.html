@@ -1,0 +1,225 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2 id="jhi-client-heading" data-cy="ClientCreateUpdateHeading" jhiTranslate="quieryMsApp.client.home.createOrEditLabel">
+        Create or edit a Client
+      </h2>
+
+      <div>
+        <jhi-alert-error />
+
+        @if (editForm.controls.id.value !== null) {
+          <div class="mb-3">
+            <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
+            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+          </div>
+        }
+
+        @let companyNameRef = editForm.get('companyName')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_companyName" jhiTranslate="quieryMsApp.client.companyName">Company Name</label>
+          <input
+            type="text"
+            class="form-control"
+            name="companyName"
+            id="field_companyName"
+            data-cy="companyName"
+            formControlName="companyName"
+          />
+          @if (companyNameRef.invalid && (companyNameRef.dirty || companyNameRef.touched)) {
+            <div>
+              @if (editForm.get('companyName')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+              @if (editForm.get('companyName')?.errors?.minlength) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.minlength" [translateValues]="{ min: '2' }"
+                  >This field is required to be at least 2 characters.</small
+                >
+              }
+              @if (editForm.get('companyName')?.errors?.maxlength) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '100' }"
+                  >This field cannot be longer than 100 characters.</small
+                >
+              }
+            </div>
+          }
+        </div>
+
+        @let contactEmailRef = editForm.get('contactEmail')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_contactEmail" jhiTranslate="quieryMsApp.client.contactEmail">Contact Email</label>
+          <input
+            type="text"
+            class="form-control"
+            name="contactEmail"
+            id="field_contactEmail"
+            data-cy="contactEmail"
+            formControlName="contactEmail"
+          />
+          @if (contactEmailRef.invalid && (contactEmailRef.dirty || contactEmailRef.touched)) {
+            <div>
+              @if (editForm.get('contactEmail')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+              @if (editForm.get('contactEmail')?.errors?.maxlength) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '100' }"
+                  >This field cannot be longer than 100 characters.</small
+                >
+              }
+            </div>
+          }
+        </div>
+
+        @let contactPhoneRef = editForm.get('contactPhone')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_contactPhone" jhiTranslate="quieryMsApp.client.contactPhone">Contact Phone</label>
+          <input
+            type="text"
+            class="form-control"
+            name="contactPhone"
+            id="field_contactPhone"
+            data-cy="contactPhone"
+            formControlName="contactPhone"
+          />
+          @if (contactPhoneRef.invalid && (contactPhoneRef.dirty || contactPhoneRef.touched)) {
+            <div>
+              @if (editForm.get('contactPhone')?.errors?.maxlength) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '20' }"
+                  >This field cannot be longer than 20 characters.</small
+                >
+              }
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_address" jhiTranslate="quieryMsApp.client.address">Address</label>
+          <textarea class="form-control" name="address" id="field_address" data-cy="address" formControlName="address"></textarea>
+        </div>
+
+        @let warrantyStartRef = editForm.get('warrantyStart')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_warrantyStart" jhiTranslate="quieryMsApp.client.warrantyStart">Warranty Start</label>
+          <div class="input-group">
+            <input
+              id="field_warrantyStart"
+              data-cy="warrantyStart"
+              type="text"
+              class="form-control"
+              name="warrantyStart"
+              ngbDatepicker
+              #warrantyStartDp="ngbDatepicker"
+              formControlName="warrantyStart"
+            />
+            <button type="button" class="btn btn-secondary" (click)="warrantyStartDp.toggle()"><fa-icon icon="calendar-alt" /></button>
+          </div>
+          @if (warrantyStartRef.invalid && (warrantyStartRef.dirty || warrantyStartRef.touched)) {
+            <div>
+              @if (editForm.get('warrantyStart')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let warrantyEndRef = editForm.get('warrantyEnd')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_warrantyEnd" jhiTranslate="quieryMsApp.client.warrantyEnd">Warranty End</label>
+          <div class="input-group">
+            <input
+              id="field_warrantyEnd"
+              data-cy="warrantyEnd"
+              type="text"
+              class="form-control"
+              name="warrantyEnd"
+              ngbDatepicker
+              #warrantyEndDp="ngbDatepicker"
+              formControlName="warrantyEnd"
+            />
+            <button type="button" class="btn btn-secondary" (click)="warrantyEndDp.toggle()"><fa-icon icon="calendar-alt" /></button>
+          </div>
+          @if (warrantyEndRef.invalid && (warrantyEndRef.dirty || warrantyEndRef.touched)) {
+            <div>
+              @if (editForm.get('warrantyEnd')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_supportStart" jhiTranslate="quieryMsApp.client.supportStart">Support Start</label>
+          <div class="input-group">
+            <input
+              id="field_supportStart"
+              data-cy="supportStart"
+              type="text"
+              class="form-control"
+              name="supportStart"
+              ngbDatepicker
+              #supportStartDp="ngbDatepicker"
+              formControlName="supportStart"
+            />
+            <button type="button" class="btn btn-secondary" (click)="supportStartDp.toggle()"><fa-icon icon="calendar-alt" /></button>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_supportEnd" jhiTranslate="quieryMsApp.client.supportEnd">Support End</label>
+          <div class="input-group">
+            <input
+              id="field_supportEnd"
+              data-cy="supportEnd"
+              type="text"
+              class="form-control"
+              name="supportEnd"
+              ngbDatepicker
+              #supportEndDp="ngbDatepicker"
+              formControlName="supportEnd"
+            />
+            <button type="button" class="btn btn-secondary" (click)="supportEndDp.toggle()"><fa-icon icon="calendar-alt" /></button>
+          </div>
+        </div>
+
+        @let statusRef = editForm.get('status')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_status" jhiTranslate="quieryMsApp.client.status">Status</label>
+          <select class="form-control" name="status" formControlName="status" id="field_status" data-cy="status">
+            <option [ngValue]="null">{{ 'quieryMsApp.ClientStatus.null' | translate }}</option>
+            @for (clientStatus of clientStatusValues; track $index) {
+              <option [value]="clientStatus">{{ 'quieryMsApp.ClientStatus.' + clientStatus | translate }}</option>
+            }
+          </select>
+          @if (statusRef.invalid && (statusRef.dirty || statusRef.touched)) {
+            <div>
+              @if (editForm.get('status')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_notes" jhiTranslate="quieryMsApp.client.notes">Notes</label>
+          <textarea class="form-control" name="notes" id="field_notes" data-cy="notes" formControlName="notes"></textarea>
+        </div>
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Cancel</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving()"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Save</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

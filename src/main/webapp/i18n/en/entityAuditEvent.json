@@ -1,0 +1,31 @@
+{
+  "quieryMsApp": {
+    "entityAuditEvent": {
+      "home": {
+        "title": "Entity Audit Events",
+        "refreshListLabel": "Refresh list",
+        "createLabel": "Create a new Entity Audit Event",
+        "createOrEditLabel": "Create or edit a Entity Audit Event",
+        "search": "Search for Entity Audit Event",
+        "notFound": "No Entity Audit Events found"
+      },
+      "created": "A new Entity Audit Event is created with identifier {{ param }}",
+      "updated": "A Entity Audit Event is updated with identifier {{ param }}",
+      "deleted": "A Entity Audit Event is deleted with identifier {{ param }}",
+      "delete": {
+        "question": "Are you sure you want to delete Entity Audit Event {{ id }}?"
+      },
+      "detail": {
+        "title": "Entity Audit Event"
+      },
+      "id": "ID",
+      "entityId": "Entity Id",
+      "entityType": "Entity Type",
+      "action": "Action",
+      "entityValue": "Entity Value",
+      "commitVersion": "Commit Version",
+      "modifiedBy": "Modified By",
+      "modifiedDate": "Modified Date"
+    }
+  }
+}

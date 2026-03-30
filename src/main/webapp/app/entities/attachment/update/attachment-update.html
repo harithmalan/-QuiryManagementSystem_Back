@@ -1,0 +1,186 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2 id="jhi-attachment-heading" data-cy="AttachmentCreateUpdateHeading" jhiTranslate="quieryMsApp.attachment.home.createOrEditLabel">
+        Create or edit a Attachment
+      </h2>
+
+      <div>
+        <jhi-alert-error />
+
+        @if (editForm.controls.id.value !== null) {
+          <div class="mb-3">
+            <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
+            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+          </div>
+        }
+
+        @let fileNameRef = editForm.get('fileName')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_fileName" jhiTranslate="quieryMsApp.attachment.fileName">File Name</label>
+          <input type="text" class="form-control" name="fileName" id="field_fileName" data-cy="fileName" formControlName="fileName" />
+          @if (fileNameRef.invalid && (fileNameRef.dirty || fileNameRef.touched)) {
+            <div>
+              @if (editForm.get('fileName')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+              @if (editForm.get('fileName')?.errors?.maxlength) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '255' }"
+                  >This field cannot be longer than 255 characters.</small
+                >
+              }
+            </div>
+          }
+        </div>
+
+        @let fileTypeRef = editForm.get('fileType')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_fileType" jhiTranslate="quieryMsApp.attachment.fileType">File Type</label>
+          <input type="text" class="form-control" name="fileType" id="field_fileType" data-cy="fileType" formControlName="fileType" />
+          @if (fileTypeRef.invalid && (fileTypeRef.dirty || fileTypeRef.touched)) {
+            <div>
+              @if (editForm.get('fileType')?.errors?.maxlength) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '100' }"
+                  >This field cannot be longer than 100 characters.</small
+                >
+              }
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_fileSizeKb" jhiTranslate="quieryMsApp.attachment.fileSizeKb">File Size Kb</label>
+          <input
+            type="number"
+            class="form-control"
+            name="fileSizeKb"
+            id="field_fileSizeKb"
+            data-cy="fileSizeKb"
+            formControlName="fileSizeKb"
+          />
+        </div>
+
+        @let filePathRef = editForm.get('filePath')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_filePath" jhiTranslate="quieryMsApp.attachment.filePath">File Path</label>
+          <input type="text" class="form-control" name="filePath" id="field_filePath" data-cy="filePath" formControlName="filePath" />
+          @if (filePathRef.invalid && (filePathRef.dirty || filePathRef.touched)) {
+            <div>
+              @if (editForm.get('filePath')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+              @if (editForm.get('filePath')?.errors?.maxlength) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '500' }"
+                  >This field cannot be longer than 500 characters.</small
+                >
+              }
+            </div>
+          }
+        </div>
+
+        @let sourceRef = editForm.get('source')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_source" jhiTranslate="quieryMsApp.attachment.source">Source</label>
+          <select class="form-control" name="source" formControlName="source" id="field_source" data-cy="source">
+            <option [ngValue]="null">{{ 'quieryMsApp.AttachmentSource.null' | translate }}</option>
+            @for (attachmentSource of attachmentSourceValues; track $index) {
+              <option [value]="attachmentSource">{{ 'quieryMsApp.AttachmentSource.' + attachmentSource | translate }}</option>
+            }
+          </select>
+          @if (sourceRef.invalid && (sourceRef.dirty || sourceRef.touched)) {
+            <div>
+              @if (editForm.get('source')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_comment" jhiTranslate="quieryMsApp.attachment.comment">Comment</label>
+          <select
+            class="form-control"
+            id="field_comment"
+            data-cy="comment"
+            name="comment"
+            formControlName="comment"
+            [compareWith]="compareTicketComment"
+          >
+            <option [ngValue]="null"></option>
+            @for (ticketCommentOption of ticketCommentsSharedCollection(); track $index) {
+              <option [ngValue]="ticketCommentOption">{{ ticketCommentOption.id }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_uploadedBy" jhiTranslate="quieryMsApp.attachment.uploadedBy">Uploaded By</label>
+          <select
+            class="form-control"
+            id="field_uploadedBy"
+            data-cy="uploadedBy"
+            name="uploadedBy"
+            formControlName="uploadedBy"
+            [compareWith]="compareUserProfile"
+          >
+            @if (!editForm.get('uploadedBy')!.value) {
+              <option [ngValue]="null" selected></option>
+            }
+            @for (userProfileOption of userProfilesSharedCollection(); track $index) {
+              <option [ngValue]="userProfileOption">{{ userProfileOption.email }}</option>
+            }
+          </select>
+        </div>
+        @if (editForm.get(['uploadedBy'])!.invalid && (editForm.get(['uploadedBy'])!.dirty || editForm.get(['uploadedBy'])!.touched)) {
+          <div>
+            @if (editForm.get(['uploadedBy'])?.errors?.required) {
+              <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+            }
+          </div>
+        }
+
+        <div class="mb-3">
+          <label class="form-label" for="field_ticket" jhiTranslate="quieryMsApp.attachment.ticket">Ticket</label>
+          <select
+            class="form-control"
+            id="field_ticket"
+            data-cy="ticket"
+            name="ticket"
+            formControlName="ticket"
+            [compareWith]="compareTicket"
+          >
+            @if (editForm.get(['ticket'])!.value === null) {
+              <option [ngValue]="null" selected></option>
+            }
+            @for (ticketOption of ticketsSharedCollection(); track $index) {
+              <option [ngValue]="ticketOption">{{ ticketOption.ticketNumber }}</option>
+            }
+          </select>
+        </div>
+        @if (editForm.get(['ticket'])!.invalid && (editForm.get(['ticket'])!.dirty || editForm.get(['ticket'])!.touched)) {
+          <div>
+            @if (editForm.get(['ticket'])?.errors?.required) {
+              <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+            }
+          </div>
+        }
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Cancel</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving()"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Save</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

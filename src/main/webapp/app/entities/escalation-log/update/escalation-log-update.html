@@ -1,0 +1,197 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2
+        id="jhi-escalation-log-heading"
+        data-cy="EscalationLogCreateUpdateHeading"
+        jhiTranslate="quieryMsApp.escalationLog.home.createOrEditLabel"
+      >
+        Create or edit a Escalation Log
+      </h2>
+
+      <div>
+        <jhi-alert-error />
+
+        @if (editForm.controls.id.value !== null) {
+          <div class="mb-3">
+            <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
+            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+          </div>
+        }
+
+        @let fromLevelRef = editForm.get('fromLevel')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_fromLevel" jhiTranslate="quieryMsApp.escalationLog.fromLevel">From Level</label>
+          <select class="form-control" name="fromLevel" formControlName="fromLevel" id="field_fromLevel" data-cy="fromLevel">
+            <option [ngValue]="null">{{ 'quieryMsApp.InquiryLevel.null' | translate }}</option>
+            @for (inquiryLevel of inquiryLevelValues; track $index) {
+              <option [value]="inquiryLevel">{{ 'quieryMsApp.InquiryLevel.' + inquiryLevel | translate }}</option>
+            }
+          </select>
+          @if (fromLevelRef.invalid && (fromLevelRef.dirty || fromLevelRef.touched)) {
+            <div>
+              @if (editForm.get('fromLevel')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let toLevelRef = editForm.get('toLevel')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_toLevel" jhiTranslate="quieryMsApp.escalationLog.toLevel">To Level</label>
+          <select class="form-control" name="toLevel" formControlName="toLevel" id="field_toLevel" data-cy="toLevel">
+            <option [ngValue]="null">{{ 'quieryMsApp.InquiryLevel.null' | translate }}</option>
+            @for (inquiryLevel of inquiryLevelValues; track $index) {
+              <option [value]="inquiryLevel">{{ 'quieryMsApp.InquiryLevel.' + inquiryLevel | translate }}</option>
+            }
+          </select>
+          @if (toLevelRef.invalid && (toLevelRef.dirty || toLevelRef.touched)) {
+            <div>
+              @if (editForm.get('toLevel')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let reasonRef = editForm.get('reason')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_reason" jhiTranslate="quieryMsApp.escalationLog.reason">Reason</label>
+          <select class="form-control" name="reason" formControlName="reason" id="field_reason" data-cy="reason">
+            <option [ngValue]="null">{{ 'quieryMsApp.EscalationReason.null' | translate }}</option>
+            @for (escalationReason of escalationReasonValues; track $index) {
+              <option [value]="escalationReason">{{ 'quieryMsApp.EscalationReason.' + escalationReason | translate }}</option>
+            }
+          </select>
+          @if (reasonRef.invalid && (reasonRef.dirty || reasonRef.touched)) {
+            <div>
+              @if (editForm.get('reason')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_details" jhiTranslate="quieryMsApp.escalationLog.details">Details</label>
+          <textarea class="form-control" name="details" id="field_details" data-cy="details" formControlName="details"></textarea>
+        </div>
+
+        @let escalatedAtRef = editForm.get('escalatedAt')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_escalatedAt" jhiTranslate="quieryMsApp.escalationLog.escalatedAt">Escalated At</label>
+          <div class="d-flex">
+            <input
+              id="field_escalatedAt"
+              data-cy="escalatedAt"
+              type="datetime-local"
+              class="form-control"
+              name="escalatedAt"
+              formControlName="escalatedAt"
+              placeholder="YYYY-MM-DD HH:mm"
+            />
+          </div>
+          @if (escalatedAtRef.invalid && (escalatedAtRef.dirty || escalatedAtRef.touched)) {
+            <div>
+              @if (editForm.get('escalatedAt')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+              <small
+                class="form-text text-danger"
+                [hidden]="!editForm.get('escalatedAt')?.errors?.datetimelocal"
+                jhiTranslate="entity.validation.datetimelocal"
+                >This field should be a date and time.</small
+              >
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_escalatedBy" jhiTranslate="quieryMsApp.escalationLog.escalatedBy">Escalated By</label>
+          <select
+            class="form-control"
+            id="field_escalatedBy"
+            data-cy="escalatedBy"
+            name="escalatedBy"
+            formControlName="escalatedBy"
+            [compareWith]="compareUserProfile"
+          >
+            @if (!editForm.get('escalatedBy')!.value) {
+              <option [ngValue]="null" selected></option>
+            }
+            @for (userProfileOption of userProfilesSharedCollection(); track $index) {
+              <option [ngValue]="userProfileOption">{{ userProfileOption.email }}</option>
+            }
+          </select>
+        </div>
+        @if (editForm.get(['escalatedBy'])!.invalid && (editForm.get(['escalatedBy'])!.dirty || editForm.get(['escalatedBy'])!.touched)) {
+          <div>
+            @if (editForm.get(['escalatedBy'])?.errors?.required) {
+              <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+            }
+          </div>
+        }
+
+        <div class="mb-3">
+          <label class="form-label" for="field_assignedTo" jhiTranslate="quieryMsApp.escalationLog.assignedTo">Assigned To</label>
+          <select
+            class="form-control"
+            id="field_assignedTo"
+            data-cy="assignedTo"
+            name="assignedTo"
+            formControlName="assignedTo"
+            [compareWith]="compareUserProfile"
+          >
+            <option [ngValue]="null"></option>
+            @for (userProfileOption of userProfilesSharedCollection(); track $index) {
+              <option [ngValue]="userProfileOption">{{ userProfileOption.email }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_ticket" jhiTranslate="quieryMsApp.escalationLog.ticket">Ticket</label>
+          <select
+            class="form-control"
+            id="field_ticket"
+            data-cy="ticket"
+            name="ticket"
+            formControlName="ticket"
+            [compareWith]="compareTicket"
+          >
+            @if (editForm.get(['ticket'])!.value === null) {
+              <option [ngValue]="null" selected></option>
+            }
+            @for (ticketOption of ticketsSharedCollection(); track $index) {
+              <option [ngValue]="ticketOption">{{ ticketOption.ticketNumber }}</option>
+            }
+          </select>
+        </div>
+        @if (editForm.get(['ticket'])!.invalid && (editForm.get(['ticket'])!.dirty || editForm.get(['ticket'])!.touched)) {
+          <div>
+            @if (editForm.get(['ticket'])?.errors?.required) {
+              <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+            }
+          </div>
+        }
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Cancel</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving()"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Save</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

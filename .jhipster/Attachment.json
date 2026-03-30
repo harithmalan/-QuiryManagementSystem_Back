@@ -1,0 +1,70 @@
+{
+  "annotations": {
+    "changelogDate": "20260330110741",
+    "enableAudit": true
+  },
+  "applications": ["*"],
+  "documentation": "ATTACHMENT\\nA file uploaded to either a Ticket or a Comment.\\nMatches Section 3.4 (Support file attachments) of the SRS.\\n\\nfilePath stores the server-side location or cloud storage key\\n(e.g. an S3 object key or MinIO path).\\nsource distinguishes whether this was attached at the ticket\\nlevel or inside a specific comment — drives the UI display.\\n\\n@EnableAudit: file upload and deletion history is tracked\\nso there is always a record of what evidence was submitted\\nwith a ticket, even if a file is later removed.",
+  "dto": "mapstruct",
+  "fields": [
+    {
+      "fieldName": "fileName",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "maxlength"],
+      "fieldValidateRulesMaxlength": "255"
+    },
+    {
+      "fieldName": "fileType",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "100"
+    },
+    {
+      "fieldName": "fileSizeKb",
+      "fieldType": "Long"
+    },
+    {
+      "fieldName": "filePath",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "maxlength"],
+      "fieldValidateRulesMaxlength": "500"
+    },
+    {
+      "fieldName": "source",
+      "fieldType": "AttachmentSource",
+      "fieldTypeDocumentation": "Whether an attachment belongs to a ticket or a comment.",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "TICKET,COMMENT"
+    }
+  ],
+  "jpaMetamodelFiltering": true,
+  "name": "Attachment",
+  "pagination": "infinite-scroll",
+  "relationships": [
+    {
+      "otherEntityName": "ticketComment",
+      "relationshipName": "comment",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityField": "email",
+      "otherEntityName": "userProfile",
+      "relationshipName": "uploadedBy",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required"
+    },
+    {
+      "otherEntityField": "ticketNumber",
+      "otherEntityName": "ticket",
+      "otherEntityRelationshipName": "attachments",
+      "relationshipName": "ticket",
+      "relationshipSide": "right",
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required"
+    }
+  ],
+  "searchEngine": "elasticsearch",
+  "service": "serviceImpl"
+}

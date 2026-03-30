@@ -1,0 +1,72 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (client(); as clientRef) {
+      <div>
+        <h2 data-cy="clientDetailsHeading"><span jhiTranslate="quieryMsApp.client.detail.title">Client</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ clientRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.client.companyName">Company Name</span></dt>
+          <dd>
+            <span>{{ clientRef.companyName }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.client.contactEmail">Contact Email</span></dt>
+          <dd>
+            <span>{{ clientRef.contactEmail }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.client.contactPhone">Contact Phone</span></dt>
+          <dd>
+            <span>{{ clientRef.contactPhone }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.client.address">Address</span></dt>
+          <dd>
+            <span>{{ clientRef.address }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.client.warrantyStart">Warranty Start</span></dt>
+          <dd>
+            <span>{{ clientRef.warrantyStart | formatMediumDate }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.client.warrantyEnd">Warranty End</span></dt>
+          <dd>
+            <span>{{ clientRef.warrantyEnd | formatMediumDate }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.client.supportStart">Support Start</span></dt>
+          <dd>
+            <span>{{ clientRef.supportStart | formatMediumDate }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.client.supportEnd">Support End</span></dt>
+          <dd>
+            <span>{{ clientRef.supportEnd | formatMediumDate }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.client.status">Status</span></dt>
+          <dd>
+            <span [jhiTranslate]="'quieryMsApp.ClientStatus.' + (clientRef.status ?? 'null')">{{
+              { null: '', ACTIVE: 'ACTIVE', INACTIVE: 'INACTIVE' }[clientRef.status ?? 'null']
+            }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.client.notes">Notes</span></dt>
+          <dd>
+            <span>{{ clientRef.notes }}</span>
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Back</span>
+        </button>
+
+        <button type="button" [routerLink]="['/client', clientRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Edit</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

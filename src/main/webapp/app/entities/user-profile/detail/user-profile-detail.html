@@ -1,0 +1,70 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (userProfile(); as userProfileRef) {
+      <div>
+        <h2 data-cy="userProfileDetailsHeading"><span jhiTranslate="quieryMsApp.userProfile.detail.title">User Profile</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ userProfileRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.userProfile.keycloakId">Keycloak Id</span></dt>
+          <dd>
+            <span>{{ userProfileRef.keycloakId }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.userProfile.firstName">First Name</span></dt>
+          <dd>
+            <span>{{ userProfileRef.firstName }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.userProfile.lastName">Last Name</span></dt>
+          <dd>
+            <span>{{ userProfileRef.lastName }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.userProfile.email">Email</span></dt>
+          <dd>
+            <span>{{ userProfileRef.email }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.userProfile.phone">Phone</span></dt>
+          <dd>
+            <span>{{ userProfileRef.phone }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.userProfile.department">Department</span></dt>
+          <dd>
+            <span>{{ userProfileRef.department }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.userProfile.jobTitle">Job Title</span></dt>
+          <dd>
+            <span>{{ userProfileRef.jobTitle }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.userProfile.isActive">Is Active</span></dt>
+          <dd>
+            <span>{{ userProfileRef.isActive }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.userProfile.client">Client</span></dt>
+          <dd>
+            @if (userProfile()!.client) {
+              <div>
+                <a [routerLink]="['/client', userProfile()!.client?.id, 'view']">{{ userProfileRef.client?.companyName }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Back</span>
+        </button>
+
+        <button type="button" [routerLink]="['/user-profile', userProfileRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Edit</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

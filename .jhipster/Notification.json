@@ -1,0 +1,59 @@
+{
+  "annotations": {
+    "changelogDate": "20260330110743",
+    "enableAudit": true
+  },
+  "applications": ["*"],
+  "documentation": "NOTIFICATION\\nA system message sent to a specific user for a specific event.\\nMatches Section 10 (Notifications and Alerts) of the SRS.\\n\\nisRead tracks whether the user has seen it (bell badge count).\\nreadAt records when they opened it (useful for audit).\\nLinking to a Ticket lets the notification navigate directly\\nto the relevant ticket when the user clicks the notification.\\n\\n@EnableAudit: tracks notification delivery and read status —\\nrequired to prove SLA breach warnings were actually sent.",
+  "dto": "mapstruct",
+  "fields": [
+    {
+      "fieldName": "type",
+      "fieldType": "NotificationType",
+      "fieldTypeDocumentation": "Every event that can trigger a notification to a user.\\nMatches Section 10 (Notifications and Alerts) of the SRS.",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "TICKET_CREATED,TICKET_ASSIGNED,TICKET_UPDATED,TICKET_ESCALATED,SLA_BREACH,TICKET_RESOLVED,TICKET_CLOSED,TICKET_REOPENED"
+    },
+    {
+      "fieldName": "message",
+      "fieldType": "TextBlob",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "isRead",
+      "fieldType": "Boolean",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "sentAt",
+      "fieldType": "Instant",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "readAt",
+      "fieldType": "Instant"
+    }
+  ],
+  "jpaMetamodelFiltering": true,
+  "name": "Notification",
+  "pagination": "pagination",
+  "relationships": [
+    {
+      "otherEntityField": "email",
+      "otherEntityName": "userProfile",
+      "relationshipName": "recipient",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required"
+    },
+    {
+      "otherEntityField": "ticketNumber",
+      "otherEntityName": "ticket",
+      "relationshipName": "ticket",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "searchEngine": "elasticsearch",
+  "service": "serviceImpl"
+}

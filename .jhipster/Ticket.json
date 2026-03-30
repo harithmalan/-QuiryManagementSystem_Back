@@ -1,0 +1,140 @@
+{
+  "annotations": {
+    "changelogDate": "20260330110739",
+    "enableAudit": true
+  },
+  "applications": ["*"],
+  "documentation": "TICKET\\nThe central entity of the entire system.\\nMatches Section 3.3 (Ticket Management) and\\nSection 6 (Data Requirements) of the SRS.\\n\\nEvery field maps directly to an SRS data requirement:\\nticketNumber     → auto-generated human-readable ID (e.g. GEO-0042)\\ntitle            → brief summary of the issue\\ndescription      → full details from the client\\ncategory         → routing and reporting classification\\npriority         → drives SLA deadline calculation\\nstatus           → current lifecycle stage (from TicketStatus enum)\\ninquiryLevel     → which team handles it (L1/L2/L3)\\nslaDeadline      → calculated from priority at creation via SlaConfiguration\\nresolvedAt       → timestamp when staff marked as resolved\\nclosedAt         → timestamp when client confirmed closure\\nresolutionDetails→ what was done to fix the issue\\nclientConfirmed  → true when client clicks \"Confirm Resolution\"\\nreopenReason     → captured if client rejects resolution\\n\\n@EnableAudit: every status change, reassignment, priority\\nupdate, and SLA modification is tracked — this is the most\\nimportant audit trail in the entire system.",
+  "dto": "mapstruct",
+  "fields": [
+    {
+      "fieldName": "ticketNumber",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "unique", "maxlength"],
+      "fieldValidateRulesMaxlength": "20"
+    },
+    {
+      "fieldName": "title",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "minlength", "maxlength"],
+      "fieldValidateRulesMaxlength": "200",
+      "fieldValidateRulesMinlength": "5"
+    },
+    {
+      "fieldName": "description",
+      "fieldType": "TextBlob",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "category",
+      "fieldType": "TicketCategory",
+      "fieldTypeDocumentation": "What type of problem the ticket is about.\\nMatches Section 7 (Categories) of the SRS.\\nUsed for filtering, routing, and reporting.",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "BUG_DEFECT,USER_SUPPORT,ACCESS_ISSUE,PERFORMANCE_ISSUE,CONFIGURATION_ISSUE,DATA_ISSUE,ENHANCEMENT_REQUEST,INFRASTRUCTURE_ISSUE"
+    },
+    {
+      "fieldName": "priority",
+      "fieldType": "TicketPriority",
+      "fieldTypeDocumentation": "How urgently a ticket needs to be handled.\\nMatches Section 7 (Priority Levels) of the SRS.\\nDrives SLA deadlines — CRITICAL gets the shortest SLA.",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "LOW,MEDIUM,HIGH,CRITICAL"
+    },
+    {
+      "fieldName": "status",
+      "fieldType": "TicketStatus",
+      "fieldTypeDocumentation": "Every stage a ticket can be in during its lifecycle.\\nMatches Section 5 (Ticket Workflow) of the SRS exactly.",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "NEW,UNDER_REVIEW,ASSIGNED,IN_PROGRESS,WAITING_FOR_CLIENT,ESCALATED,RESOLVED,CLOSED,REOPENED"
+    },
+    {
+      "fieldName": "inquiryLevel",
+      "fieldType": "InquiryLevel",
+      "fieldTypeDocumentation": "Which support tier handles this ticket.\\nMatches Section 4 (Inquiry Levels) of the SRS.\\nLEVEL_1 = Support Officers, LEVEL_2 = Technical, LEVEL_3 = Developers.",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "LEVEL_1,LEVEL_2,LEVEL_3"
+    },
+    {
+      "fieldName": "slaDeadline",
+      "fieldType": "Instant"
+    },
+    {
+      "fieldName": "resolvedAt",
+      "fieldType": "Instant"
+    },
+    {
+      "fieldName": "closedAt",
+      "fieldType": "Instant"
+    },
+    {
+      "fieldName": "resolutionDetails",
+      "fieldType": "TextBlob"
+    },
+    {
+      "fieldName": "clientConfirmed",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "reopenReason",
+      "fieldType": "TextBlob"
+    }
+  ],
+  "jpaMetamodelFiltering": true,
+  "name": "Ticket",
+  "pagination": "pagination",
+  "relationships": [
+    {
+      "otherEntityName": "ticketComment",
+      "otherEntityRelationshipName": "ticket",
+      "relationshipName": "comments",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-many"
+    },
+    {
+      "otherEntityName": "attachment",
+      "otherEntityRelationshipName": "ticket",
+      "relationshipName": "attachments",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-many"
+    },
+    {
+      "otherEntityName": "escalationLog",
+      "otherEntityRelationshipName": "ticket",
+      "relationshipName": "escalations",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-many"
+    },
+    {
+      "otherEntityField": "projectName",
+      "otherEntityName": "project",
+      "relationshipName": "project",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required"
+    },
+    {
+      "otherEntityField": "companyName",
+      "otherEntityName": "client",
+      "relationshipName": "client",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required"
+    },
+    {
+      "otherEntityField": "email",
+      "otherEntityName": "userProfile",
+      "relationshipName": "createdBy",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required"
+    },
+    {
+      "otherEntityField": "email",
+      "otherEntityName": "userProfile",
+      "relationshipName": "assignedTo",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "searchEngine": "elasticsearch",
+  "service": "serviceImpl"
+}

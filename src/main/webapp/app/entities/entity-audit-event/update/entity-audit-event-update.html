@@ -1,0 +1,178 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2
+        id="jhi-entity-audit-event-heading"
+        data-cy="EntityAuditEventCreateUpdateHeading"
+        jhiTranslate="quieryMsApp.entityAuditEvent.home.createOrEditLabel"
+      >
+        Create or edit a Entity Audit Event
+      </h2>
+
+      <div>
+        <jhi-alert-error />
+
+        @if (editForm.controls.id.value !== null) {
+          <div class="mb-3">
+            <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
+            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+          </div>
+        }
+
+        @let entityIdRef = editForm.get('entityId')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_entityId" jhiTranslate="quieryMsApp.entityAuditEvent.entityId">Entity Id</label>
+          <input type="number" class="form-control" name="entityId" id="field_entityId" data-cy="entityId" formControlName="entityId" />
+          @if (entityIdRef.invalid && (entityIdRef.dirty || entityIdRef.touched)) {
+            <div>
+              @if (editForm.get('entityId')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+              <small
+                class="form-text text-danger"
+                [hidden]="!editForm.get('entityId')?.errors?.number"
+                jhiTranslate="entity.validation.number"
+                >This field should be a number.</small
+              >
+            </div>
+          }
+        </div>
+
+        @let entityTypeRef = editForm.get('entityType')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_entityType" jhiTranslate="quieryMsApp.entityAuditEvent.entityType">Entity Type</label>
+          <input
+            type="text"
+            class="form-control"
+            name="entityType"
+            id="field_entityType"
+            data-cy="entityType"
+            formControlName="entityType"
+          />
+          @if (entityTypeRef.invalid && (entityTypeRef.dirty || entityTypeRef.touched)) {
+            <div>
+              @if (editForm.get('entityType')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+              @if (editForm.get('entityType')?.errors?.maxlength) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '255' }"
+                  >This field cannot be longer than 255 characters.</small
+                >
+              }
+            </div>
+          }
+        </div>
+
+        @let actionRef = editForm.get('action')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_action" jhiTranslate="quieryMsApp.entityAuditEvent.action">Action</label>
+          <input type="text" class="form-control" name="action" id="field_action" data-cy="action" formControlName="action" />
+          @if (actionRef.invalid && (actionRef.dirty || actionRef.touched)) {
+            <div>
+              @if (editForm.get('action')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+              @if (editForm.get('action')?.errors?.maxlength) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '20' }"
+                  >This field cannot be longer than 20 characters.</small
+                >
+              }
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_entityValue" jhiTranslate="quieryMsApp.entityAuditEvent.entityValue">Entity Value</label>
+          <textarea
+            class="form-control"
+            name="entityValue"
+            id="field_entityValue"
+            data-cy="entityValue"
+            formControlName="entityValue"
+          ></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_commitVersion" jhiTranslate="quieryMsApp.entityAuditEvent.commitVersion"
+            >Commit Version</label
+          >
+          <input
+            type="number"
+            class="form-control"
+            name="commitVersion"
+            id="field_commitVersion"
+            data-cy="commitVersion"
+            formControlName="commitVersion"
+          />
+        </div>
+
+        @let modifiedByRef = editForm.get('modifiedBy')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_modifiedBy" jhiTranslate="quieryMsApp.entityAuditEvent.modifiedBy">Modified By</label>
+          <input
+            type="text"
+            class="form-control"
+            name="modifiedBy"
+            id="field_modifiedBy"
+            data-cy="modifiedBy"
+            formControlName="modifiedBy"
+          />
+          @if (modifiedByRef.invalid && (modifiedByRef.dirty || modifiedByRef.touched)) {
+            <div>
+              @if (editForm.get('modifiedBy')?.errors?.maxlength) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '100' }"
+                  >This field cannot be longer than 100 characters.</small
+                >
+              }
+            </div>
+          }
+        </div>
+
+        @let modifiedDateRef = editForm.get('modifiedDate')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_modifiedDate" jhiTranslate="quieryMsApp.entityAuditEvent.modifiedDate">Modified Date</label>
+          <div class="d-flex">
+            <input
+              id="field_modifiedDate"
+              data-cy="modifiedDate"
+              type="datetime-local"
+              class="form-control"
+              name="modifiedDate"
+              formControlName="modifiedDate"
+              placeholder="YYYY-MM-DD HH:mm"
+            />
+          </div>
+          @if (modifiedDateRef.invalid && (modifiedDateRef.dirty || modifiedDateRef.touched)) {
+            <div>
+              @if (editForm.get('modifiedDate')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+              <small
+                class="form-text text-danger"
+                [hidden]="!editForm.get('modifiedDate')?.errors?.datetimelocal"
+                jhiTranslate="entity.validation.datetimelocal"
+                >This field should be a date and time.</small
+              >
+            </div>
+          }
+        </div>
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Cancel</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving()"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Save</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

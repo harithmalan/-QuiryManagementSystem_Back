@@ -1,0 +1,50 @@
+{
+  "annotations": {
+    "changelogDate": "20260330110745"
+  },
+  "applications": ["*"],
+  "documentation": "ENTITY AUDIT EVENT\\nRequired by generator-jhipster-entity-audit plugin.\\n\\nEvery time a @EnableAudit entity is created, updated, or\\ndeleted, the plugin writes one row here — capturing a full\\nJSON snapshot of the entity at that exact point in time.\\n\\nFields:\\nentityId      → PK of the changed record (stored as Long)\\nentityType    → Simple class name e.g. \"Ticket\", \"Client\"\\naction        → \"CREATE\", \"UPDATE\", or \"DELETE\"\\nentityValue   → Full JSON of the entity at this moment\\ncommitVersion → Monotonically increasing version counter\\nper entity (enables diff between versions)\\nmodifiedBy    → Keycloak login of who made the change\\nmodifiedDate  → Exact UTC timestamp of the change\\n\\nIMPORTANT RULES:\\n1. Do NOT add @EnableAudit here — auditing the audit table\\ncauses infinite recursion and a stack overflow.\\n2. Do NOT add this entity to dto, service, or search blocks —\\nthe plugin manages its own service and repository. Adding\\na generated one causes a Spring bean conflict at startup.\\n3. Do NOT hand-edit the Liquibase changelog for this table —\\nit is fully managed by the plugin's own changelog entry.\\n4. EntityAuditEvent IS included in filter and paginate so\\nthe admin audit history screen can page and filter by\\nentityType, action, modifiedBy, or date range.",
+  "fields": [
+    {
+      "fieldName": "entityId",
+      "fieldType": "Long",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "entityType",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "maxlength"],
+      "fieldValidateRulesMaxlength": "255"
+    },
+    {
+      "fieldName": "action",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "maxlength"],
+      "fieldValidateRulesMaxlength": "20"
+    },
+    {
+      "fieldName": "entityValue",
+      "fieldType": "TextBlob"
+    },
+    {
+      "fieldName": "commitVersion",
+      "fieldType": "Integer"
+    },
+    {
+      "fieldName": "modifiedBy",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "100"
+    },
+    {
+      "fieldName": "modifiedDate",
+      "fieldType": "Instant",
+      "fieldValidateRules": ["required"]
+    }
+  ],
+  "jpaMetamodelFiltering": true,
+  "name": "EntityAuditEvent",
+  "pagination": "pagination",
+  "relationships": [],
+  "service": "serviceClass"
+}

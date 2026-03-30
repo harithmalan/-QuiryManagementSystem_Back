@@ -1,0 +1,28 @@
+@if (escalationLog) {
+  <form name="deleteForm" (ngSubmit)="confirmDelete(escalationLog.id!)">
+    <div class="modal-header">
+      <h4 class="modal-title" data-cy="escalationLogDeleteDialogHeading" jhiTranslate="entity.delete.title">Confirm delete operation</h4>
+    </div>
+
+    <div class="modal-body">
+      <jhi-alert-error />
+      <p
+        id="jhi-delete-escalationLog-heading"
+        jhiTranslate="quieryMsApp.escalationLog.delete.question"
+        [translateValues]="{ id: escalationLog.id }"
+      >
+        Are you sure you want to delete Escalation Log {{ escalationLog.id }}?
+      </p>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" data-dismiss="modal" (click)="cancel()">
+        <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Cancel</span>
+      </button>
+
+      <button id="jhi-confirm-delete-escalationLog" data-cy="entityConfirmDeleteButton" type="submit" class="btn btn-danger">
+        <fa-icon icon="times" />&nbsp;<span jhiTranslate="entity.action.delete">Delete</span>
+      </button>
+    </div>
+  </form>
+}

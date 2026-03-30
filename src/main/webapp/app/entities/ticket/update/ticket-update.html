@@ -1,0 +1,351 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2 id="jhi-ticket-heading" data-cy="TicketCreateUpdateHeading" jhiTranslate="quieryMsApp.ticket.home.createOrEditLabel">
+        Create or edit a Ticket
+      </h2>
+
+      <div>
+        <jhi-alert-error />
+
+        @if (editForm.controls.id.value !== null) {
+          <div class="mb-3">
+            <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
+            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+          </div>
+        }
+
+        @let ticketNumberRef = editForm.get('ticketNumber')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_ticketNumber" jhiTranslate="quieryMsApp.ticket.ticketNumber">Ticket Number</label>
+          <input
+            type="text"
+            class="form-control"
+            name="ticketNumber"
+            id="field_ticketNumber"
+            data-cy="ticketNumber"
+            formControlName="ticketNumber"
+          />
+          @if (ticketNumberRef.invalid && (ticketNumberRef.dirty || ticketNumberRef.touched)) {
+            <div>
+              @if (editForm.get('ticketNumber')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+              @if (editForm.get('ticketNumber')?.errors?.maxlength) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '20' }"
+                  >This field cannot be longer than 20 characters.</small
+                >
+              }
+            </div>
+          }
+        </div>
+
+        @let titleRef = editForm.get('title')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_title" jhiTranslate="quieryMsApp.ticket.title">Title</label>
+          <input type="text" class="form-control" name="title" id="field_title" data-cy="title" formControlName="title" />
+          @if (titleRef.invalid && (titleRef.dirty || titleRef.touched)) {
+            <div>
+              @if (editForm.get('title')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+              @if (editForm.get('title')?.errors?.minlength) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.minlength" [translateValues]="{ min: '5' }"
+                  >This field is required to be at least 5 characters.</small
+                >
+              }
+              @if (editForm.get('title')?.errors?.maxlength) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '200' }"
+                  >This field cannot be longer than 200 characters.</small
+                >
+              }
+            </div>
+          }
+        </div>
+
+        @let descriptionRef = editForm.get('description')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_description" jhiTranslate="quieryMsApp.ticket.description">Description</label>
+          <textarea
+            class="form-control"
+            name="description"
+            id="field_description"
+            data-cy="description"
+            formControlName="description"
+          ></textarea>
+          @if (descriptionRef.invalid && (descriptionRef.dirty || descriptionRef.touched)) {
+            <div>
+              @if (editForm.get('description')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let categoryRef = editForm.get('category')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_category" jhiTranslate="quieryMsApp.ticket.category">Category</label>
+          <select class="form-control" name="category" formControlName="category" id="field_category" data-cy="category">
+            <option [ngValue]="null">{{ 'quieryMsApp.TicketCategory.null' | translate }}</option>
+            @for (ticketCategory of ticketCategoryValues; track $index) {
+              <option [value]="ticketCategory">{{ 'quieryMsApp.TicketCategory.' + ticketCategory | translate }}</option>
+            }
+          </select>
+          @if (categoryRef.invalid && (categoryRef.dirty || categoryRef.touched)) {
+            <div>
+              @if (editForm.get('category')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let priorityRef = editForm.get('priority')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_priority" jhiTranslate="quieryMsApp.ticket.priority">Priority</label>
+          <select class="form-control" name="priority" formControlName="priority" id="field_priority" data-cy="priority">
+            <option [ngValue]="null">{{ 'quieryMsApp.TicketPriority.null' | translate }}</option>
+            @for (ticketPriority of ticketPriorityValues; track $index) {
+              <option [value]="ticketPriority">{{ 'quieryMsApp.TicketPriority.' + ticketPriority | translate }}</option>
+            }
+          </select>
+          @if (priorityRef.invalid && (priorityRef.dirty || priorityRef.touched)) {
+            <div>
+              @if (editForm.get('priority')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let statusRef = editForm.get('status')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_status" jhiTranslate="quieryMsApp.ticket.status">Status</label>
+          <select class="form-control" name="status" formControlName="status" id="field_status" data-cy="status">
+            <option [ngValue]="null">{{ 'quieryMsApp.TicketStatus.null' | translate }}</option>
+            @for (ticketStatus of ticketStatusValues; track $index) {
+              <option [value]="ticketStatus">{{ 'quieryMsApp.TicketStatus.' + ticketStatus | translate }}</option>
+            }
+          </select>
+          @if (statusRef.invalid && (statusRef.dirty || statusRef.touched)) {
+            <div>
+              @if (editForm.get('status')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let inquiryLevelRef = editForm.get('inquiryLevel')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_inquiryLevel" jhiTranslate="quieryMsApp.ticket.inquiryLevel">Inquiry Level</label>
+          <select class="form-control" name="inquiryLevel" formControlName="inquiryLevel" id="field_inquiryLevel" data-cy="inquiryLevel">
+            <option [ngValue]="null">{{ 'quieryMsApp.InquiryLevel.null' | translate }}</option>
+            @for (inquiryLevel of inquiryLevelValues; track $index) {
+              <option [value]="inquiryLevel">{{ 'quieryMsApp.InquiryLevel.' + inquiryLevel | translate }}</option>
+            }
+          </select>
+          @if (inquiryLevelRef.invalid && (inquiryLevelRef.dirty || inquiryLevelRef.touched)) {
+            <div>
+              @if (editForm.get('inquiryLevel')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_slaDeadline" jhiTranslate="quieryMsApp.ticket.slaDeadline">Sla Deadline</label>
+          <div class="d-flex">
+            <input
+              id="field_slaDeadline"
+              data-cy="slaDeadline"
+              type="datetime-local"
+              class="form-control"
+              name="slaDeadline"
+              formControlName="slaDeadline"
+              placeholder="YYYY-MM-DD HH:mm"
+            />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_resolvedAt" jhiTranslate="quieryMsApp.ticket.resolvedAt">Resolved At</label>
+          <div class="d-flex">
+            <input
+              id="field_resolvedAt"
+              data-cy="resolvedAt"
+              type="datetime-local"
+              class="form-control"
+              name="resolvedAt"
+              formControlName="resolvedAt"
+              placeholder="YYYY-MM-DD HH:mm"
+            />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_closedAt" jhiTranslate="quieryMsApp.ticket.closedAt">Closed At</label>
+          <div class="d-flex">
+            <input
+              id="field_closedAt"
+              data-cy="closedAt"
+              type="datetime-local"
+              class="form-control"
+              name="closedAt"
+              formControlName="closedAt"
+              placeholder="YYYY-MM-DD HH:mm"
+            />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_resolutionDetails" jhiTranslate="quieryMsApp.ticket.resolutionDetails"
+            >Resolution Details</label
+          >
+          <textarea
+            class="form-control"
+            name="resolutionDetails"
+            id="field_resolutionDetails"
+            data-cy="resolutionDetails"
+            formControlName="resolutionDetails"
+          ></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_clientConfirmed" jhiTranslate="quieryMsApp.ticket.clientConfirmed">Client Confirmed</label>
+          <input
+            type="checkbox"
+            class="form-check"
+            name="clientConfirmed"
+            id="field_clientConfirmed"
+            data-cy="clientConfirmed"
+            formControlName="clientConfirmed"
+          />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_reopenReason" jhiTranslate="quieryMsApp.ticket.reopenReason">Reopen Reason</label>
+          <textarea
+            class="form-control"
+            name="reopenReason"
+            id="field_reopenReason"
+            data-cy="reopenReason"
+            formControlName="reopenReason"
+          ></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_project" jhiTranslate="quieryMsApp.ticket.project">Project</label>
+          <select
+            class="form-control"
+            id="field_project"
+            data-cy="project"
+            name="project"
+            formControlName="project"
+            [compareWith]="compareProject"
+          >
+            @if (!editForm.get('project')!.value) {
+              <option [ngValue]="null" selected></option>
+            }
+            @for (projectOption of projectsSharedCollection(); track $index) {
+              <option [ngValue]="projectOption">{{ projectOption.projectName }}</option>
+            }
+          </select>
+        </div>
+        @if (editForm.get(['project'])!.invalid && (editForm.get(['project'])!.dirty || editForm.get(['project'])!.touched)) {
+          <div>
+            @if (editForm.get(['project'])?.errors?.required) {
+              <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+            }
+          </div>
+        }
+
+        <div class="mb-3">
+          <label class="form-label" for="field_client" jhiTranslate="quieryMsApp.ticket.client">Client</label>
+          <select
+            class="form-control"
+            id="field_client"
+            data-cy="client"
+            name="client"
+            formControlName="client"
+            [compareWith]="compareClient"
+          >
+            @if (!editForm.get('client')!.value) {
+              <option [ngValue]="null" selected></option>
+            }
+            @for (clientOption of clientsSharedCollection(); track $index) {
+              <option [ngValue]="clientOption">{{ clientOption.companyName }}</option>
+            }
+          </select>
+        </div>
+        @if (editForm.get(['client'])!.invalid && (editForm.get(['client'])!.dirty || editForm.get(['client'])!.touched)) {
+          <div>
+            @if (editForm.get(['client'])?.errors?.required) {
+              <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+            }
+          </div>
+        }
+
+        <div class="mb-3">
+          <label class="form-label" for="field_createdBy" jhiTranslate="quieryMsApp.ticket.createdBy">Created By</label>
+          <select
+            class="form-control"
+            id="field_createdBy"
+            data-cy="createdBy"
+            name="createdBy"
+            formControlName="createdBy"
+            [compareWith]="compareUserProfile"
+          >
+            @if (!editForm.get('createdBy')!.value) {
+              <option [ngValue]="null" selected></option>
+            }
+            @for (userProfileOption of userProfilesSharedCollection(); track $index) {
+              <option [ngValue]="userProfileOption">{{ userProfileOption.email }}</option>
+            }
+          </select>
+        </div>
+        @if (editForm.get(['createdBy'])!.invalid && (editForm.get(['createdBy'])!.dirty || editForm.get(['createdBy'])!.touched)) {
+          <div>
+            @if (editForm.get(['createdBy'])?.errors?.required) {
+              <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+            }
+          </div>
+        }
+
+        <div class="mb-3">
+          <label class="form-label" for="field_assignedTo" jhiTranslate="quieryMsApp.ticket.assignedTo">Assigned To</label>
+          <select
+            class="form-control"
+            id="field_assignedTo"
+            data-cy="assignedTo"
+            name="assignedTo"
+            formControlName="assignedTo"
+            [compareWith]="compareUserProfile"
+          >
+            <option [ngValue]="null"></option>
+            @for (userProfileOption of userProfilesSharedCollection(); track $index) {
+              <option [ngValue]="userProfileOption">{{ userProfileOption.email }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Cancel</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving()"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Save</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

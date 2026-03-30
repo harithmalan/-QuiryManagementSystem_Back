@@ -1,0 +1,69 @@
+{
+  "annotations": {
+    "changelogDate": "20260330110736",
+    "enableAudit": true
+  },
+  "applications": ["*"],
+  "documentation": "CLIENT\\nRepresents a GeoEDGE customer company.\\nMatches Section 3.1 (Client Management) of the SRS.\\n\\nOne Client → many Projects.\\nOne Client → many Tickets.\\nOne Client → many UserProfiles (external users).\\n\\n@EnableAudit: tracks all create/update/delete changes\\nto client records so management can see when a client\\nwas added, warranty dates changed, or status deactivated.",
+  "dto": "mapstruct",
+  "fields": [
+    {
+      "fieldName": "companyName",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "minlength", "maxlength"],
+      "fieldValidateRulesMaxlength": "100",
+      "fieldValidateRulesMinlength": "2"
+    },
+    {
+      "fieldName": "contactEmail",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "maxlength"],
+      "fieldValidateRulesMaxlength": "100"
+    },
+    {
+      "fieldName": "contactPhone",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "20"
+    },
+    {
+      "fieldName": "address",
+      "fieldType": "TextBlob"
+    },
+    {
+      "fieldName": "warrantyStart",
+      "fieldType": "LocalDate",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "warrantyEnd",
+      "fieldType": "LocalDate",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "supportStart",
+      "fieldType": "LocalDate"
+    },
+    {
+      "fieldName": "supportEnd",
+      "fieldType": "LocalDate"
+    },
+    {
+      "fieldName": "status",
+      "fieldType": "ClientStatus",
+      "fieldTypeDocumentation": "Whether a client account is currently active or deactivated.\\nInactive clients cannot raise new tickets.",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "ACTIVE,INACTIVE"
+    },
+    {
+      "fieldName": "notes",
+      "fieldType": "TextBlob"
+    }
+  ],
+  "jpaMetamodelFiltering": true,
+  "name": "Client",
+  "pagination": "pagination",
+  "relationships": [],
+  "searchEngine": "elasticsearch",
+  "service": "serviceImpl"
+}

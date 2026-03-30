@@ -44,6 +44,19 @@ public class CacheConfiguration {
             createCache(cm, com.geoedge.ims.domain.User.class.getName());
             createCache(cm, com.geoedge.ims.domain.Authority.class.getName());
             createCache(cm, com.geoedge.ims.domain.User.class.getName() + ".authorities");
+            createCache(cm, com.geoedge.ims.domain.Client.class.getName());
+            createCache(cm, com.geoedge.ims.domain.Project.class.getName());
+            createCache(cm, com.geoedge.ims.domain.UserProfile.class.getName());
+            createCache(cm, com.geoedge.ims.domain.Ticket.class.getName());
+            createCache(cm, com.geoedge.ims.domain.Ticket.class.getName() + ".commentses");
+            createCache(cm, com.geoedge.ims.domain.Ticket.class.getName() + ".attachmentses");
+            createCache(cm, com.geoedge.ims.domain.Ticket.class.getName() + ".escalationses");
+            createCache(cm, com.geoedge.ims.domain.TicketComment.class.getName());
+            createCache(cm, com.geoedge.ims.domain.Attachment.class.getName());
+            createCache(cm, com.geoedge.ims.domain.EscalationLog.class.getName());
+            createCache(cm, com.geoedge.ims.domain.Notification.class.getName());
+            createCache(cm, com.geoedge.ims.domain.SlaConfiguration.class.getName());
+            createCache(cm, com.geoedge.ims.domain.EntityAuditEvent.class.getName());
             // jhipster-needle-ehcache-add-entry
         };
     }

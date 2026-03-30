@@ -1,0 +1,50 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (slaConfiguration(); as slaConfigurationRef) {
+      <div>
+        <h2 data-cy="slaConfigurationDetailsHeading">
+          <span jhiTranslate="quieryMsApp.slaConfiguration.detail.title">Sla Configuration</span>
+        </h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ slaConfigurationRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.slaConfiguration.priority">Priority</span></dt>
+          <dd>
+            <span [jhiTranslate]="'quieryMsApp.TicketPriority.' + (slaConfigurationRef.priority ?? 'null')">{{
+              { null: '', LOW: 'LOW', MEDIUM: 'MEDIUM', HIGH: 'HIGH', CRITICAL: 'CRITICAL' }[slaConfigurationRef.priority ?? 'null']
+            }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.slaConfiguration.responseHours">Response Hours</span></dt>
+          <dd>
+            <span>{{ slaConfigurationRef.responseHours }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.slaConfiguration.resolutionHours">Resolution Hours</span></dt>
+          <dd>
+            <span>{{ slaConfigurationRef.resolutionHours }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.slaConfiguration.isActive">Is Active</span></dt>
+          <dd>
+            <span>{{ slaConfigurationRef.isActive }}</span>
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Back</span>
+        </button>
+
+        <button type="button" [routerLink]="['/sla-configuration', slaConfigurationRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Edit</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

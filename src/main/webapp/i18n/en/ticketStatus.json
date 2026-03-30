@@ -1,0 +1,16 @@
+{
+  "quieryMsApp": {
+    "TicketStatus": {
+      "null": "",
+      "NEW": "NEW",
+      "UNDER_REVIEW": "UNDER_REVIEW",
+      "ASSIGNED": "ASSIGNED",
+      "IN_PROGRESS": "IN_PROGRESS",
+      "WAITING_FOR_CLIENT": "WAITING_FOR_CLIENT",
+      "ESCALATED": "ESCALATED",
+      "RESOLVED": "RESOLVED",
+      "CLOSED": "CLOSED",
+      "REOPENED": "REOPENED"
+    }
+  }
+}

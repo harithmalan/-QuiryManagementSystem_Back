@@ -8,7 +8,16 @@
       "entities": {
         "main": "Entities",
         "jhipster-needle-menu-add-entry": "JHipster will add additional entities here (do not translate!)",
-        "adminAuthority": "Authority"
+        "client": "Client",
+        "project": "Project",
+        "userProfile": "User Profile",
+        "ticket": "Ticket",
+        "ticketComment": "Ticket Comment",
+        "attachment": "Attachment",
+        "escalationLog": "Escalation Log",
+        "notification": "Notification",
+        "slaConfiguration": "Sla Configuration",
+        "entityAuditEvent": "Entity Audit Event"
       },
       "account": {
         "main": "Account",

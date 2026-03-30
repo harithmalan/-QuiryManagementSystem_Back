@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+                        http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
+
+    <!--
+        Added the entity SlaConfiguration.
+    -->
+    <changeSet id="20260330110744-1" author="jhipster">
+        <createTable tableName="sla_configuration" remarks="SLA CONFIGURATION\nDefines response and resolution hours per priority level.\nNot in the SRS explicitly but required to calculate the\nslaDeadline field on every new Ticket correctly.\n\nStored in the database (not hardcoded in application.yml)\nso an Administrator can change SLA targets without a\ncode deployment or restart.\n\nExample values:\nCRITICAL → responseHours: 1,  resolutionHours: 4\nHIGH     → responseHours: 4,  resolutionHours: 8\nMEDIUM   → responseHours: 8,  resolutionHours: 24\nLOW      → responseHours: 24, resolutionHours: 72\n\n@EnableAudit: SLA changes must be tracked — a reduction in\nresolution hours is a contractual change and requires a\nfull audit trail showing who changed it and when.">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="priority" type="varchar(255)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="ux_sla_configuration__priority" />
+            </column>
+            <column name="response_hours" type="integer">
+                <constraints nullable="false" />
+            </column>
+            <column name="resolution_hours" type="integer">
+                <constraints nullable="false" />
+            </column>
+            <column name="is_active" type="boolean">
+                <constraints nullable="false" />
+            </column>
+            <!-- jhipster-needle-liquibase-add-column - JHipster will add columns here -->
+        </createTable>
+    </changeSet>
+
+    <!-- jhipster-needle-liquibase-add-changeset - JHipster will add changesets here -->
+
+    <!--
+        Load sample data generated with Faker.js
+        - This data can be easily edited using a CSV editor (or even MS Excel) and
+          is located in the 'src/main/resources/config/liquibase/fake-data' directory
+        - By default this data is applied when running with the JHipster 'dev' profile.
+          This can be customized by adding or removing 'faker' in the 'spring.liquibase.contexts'
+          Spring Boot configuration key.
+    -->
+    <changeSet id="20260330110744-1-data" author="jhipster" context="faker">
+        <loadData
+                  file="config/liquibase/fake-data/sla_configuration.csv"
+                  separator=";"
+                  tableName="sla_configuration"
+                  usePreparedStatements="true">
+            <column name="id" type="numeric"/>
+            <column name="priority" type="string"/>
+            <column name="response_hours" type="numeric"/>
+            <column name="resolution_hours" type="numeric"/>
+            <column name="is_active" type="boolean"/>
+            <!-- jhipster-needle-liquibase-add-loadcolumn - JHipster (and/or extensions) can add load columns here -->
+        </loadData>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,28 @@
+{
+  "quieryMsApp": {
+    "slaConfiguration": {
+      "home": {
+        "title": "Sla Configurations",
+        "refreshListLabel": "Refresh list",
+        "createLabel": "Create a new Sla Configuration",
+        "createOrEditLabel": "Create or edit a Sla Configuration",
+        "search": "Search for Sla Configuration",
+        "notFound": "No Sla Configurations found"
+      },
+      "created": "A new Sla Configuration is created with identifier {{ param }}",
+      "updated": "A Sla Configuration is updated with identifier {{ param }}",
+      "deleted": "A Sla Configuration is deleted with identifier {{ param }}",
+      "delete": {
+        "question": "Are you sure you want to delete Sla Configuration {{ id }}?"
+      },
+      "detail": {
+        "title": "Sla Configuration"
+      },
+      "id": "ID",
+      "priority": "Priority",
+      "responseHours": "Response Hours",
+      "resolutionHours": "Resolution Hours",
+      "isActive": "Is Active"
+    }
+  }
+}

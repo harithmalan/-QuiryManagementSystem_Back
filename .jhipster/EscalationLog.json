@@ -1,0 +1,72 @@
+{
+  "annotations": {
+    "changelogDate": "20260330110742",
+    "enableAudit": true
+  },
+  "applications": ["*"],
+  "documentation": "ESCALATION LOG\\nAn immutable historical record every time a ticket moves\\nbetween support levels.\\nMatches Section 3.5 (Escalation Management) of the SRS.\\n\\nfromLevel + toLevel together show the direction of the move.\\nreason is chosen from EscalationReason enum (not free text)\\nso management can aggregate and report on escalation patterns.\\ndetails allows the escalating officer to add a free-text note.\\n\\nRecords are NEVER deleted — management uses this history to\\nidentify why tickets repeatedly escalate from L1 to L2 and\\nwhether SLA improvements are needed.\\n\\n@EnableAudit: double-audits escalations for compliance —\\nthe EscalationLog itself is immutable, but the audit trail\\ncaptures if anyone attempts to tamper with a log entry.",
+  "dto": "mapstruct",
+  "fields": [
+    {
+      "fieldName": "fromLevel",
+      "fieldType": "InquiryLevel",
+      "fieldTypeDocumentation": "Which support tier handles this ticket.\\nMatches Section 4 (Inquiry Levels) of the SRS.\\nLEVEL_1 = Support Officers, LEVEL_2 = Technical, LEVEL_3 = Developers.",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "LEVEL_1,LEVEL_2,LEVEL_3"
+    },
+    {
+      "fieldName": "toLevel",
+      "fieldType": "InquiryLevel",
+      "fieldTypeDocumentation": "Which support tier handles this ticket.\\nMatches Section 4 (Inquiry Levels) of the SRS.\\nLEVEL_1 = Support Officers, LEVEL_2 = Technical, LEVEL_3 = Developers.",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "LEVEL_1,LEVEL_2,LEVEL_3"
+    },
+    {
+      "fieldName": "reason",
+      "fieldType": "EscalationReason",
+      "fieldTypeDocumentation": "Standard reasons why a ticket gets escalated.\\nStored in EscalationLog so management can analyse patterns.",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "UNRESOLVED_WITHIN_SLA,REQUIRES_HIGHER_EXPERTISE,CLIENT_REQUEST,CRITICAL_IMPACT,RECURRING_ISSUE"
+    },
+    {
+      "fieldName": "details",
+      "fieldType": "TextBlob"
+    },
+    {
+      "fieldName": "escalatedAt",
+      "fieldType": "Instant",
+      "fieldValidateRules": ["required"]
+    }
+  ],
+  "jpaMetamodelFiltering": true,
+  "name": "EscalationLog",
+  "pagination": "pagination",
+  "relationships": [
+    {
+      "otherEntityField": "email",
+      "otherEntityName": "userProfile",
+      "relationshipName": "escalatedBy",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required"
+    },
+    {
+      "otherEntityField": "email",
+      "otherEntityName": "userProfile",
+      "relationshipName": "assignedTo",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityField": "ticketNumber",
+      "otherEntityName": "ticket",
+      "otherEntityRelationshipName": "escalations",
+      "relationshipName": "ticket",
+      "relationshipSide": "right",
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required"
+    }
+  ],
+  "searchEngine": "elasticsearch",
+  "service": "serviceImpl"
+}

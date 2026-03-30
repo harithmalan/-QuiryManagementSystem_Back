@@ -1,0 +1,32 @@
+{
+  "quieryMsApp": {
+    "escalationLog": {
+      "home": {
+        "title": "Escalation Logs",
+        "refreshListLabel": "Refresh list",
+        "createLabel": "Create a new Escalation Log",
+        "createOrEditLabel": "Create or edit a Escalation Log",
+        "search": "Search for Escalation Log",
+        "notFound": "No Escalation Logs found"
+      },
+      "created": "A new Escalation Log is created with identifier {{ param }}",
+      "updated": "A Escalation Log is updated with identifier {{ param }}",
+      "deleted": "A Escalation Log is deleted with identifier {{ param }}",
+      "delete": {
+        "question": "Are you sure you want to delete Escalation Log {{ id }}?"
+      },
+      "detail": {
+        "title": "Escalation Log"
+      },
+      "id": "ID",
+      "fromLevel": "From Level",
+      "toLevel": "To Level",
+      "reason": "Reason",
+      "details": "Details",
+      "escalatedAt": "Escalated At",
+      "escalatedBy": "Escalated By",
+      "assignedTo": "Assigned To",
+      "ticket": "Ticket"
+    }
+  }
+}

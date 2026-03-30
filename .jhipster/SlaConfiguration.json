@@ -1,0 +1,41 @@
+{
+  "annotations": {
+    "changelogDate": "20260330110744",
+    "enableAudit": true
+  },
+  "applications": ["*"],
+  "documentation": "SLA CONFIGURATION\\nDefines response and resolution hours per priority level.\\nNot in the SRS explicitly but required to calculate the\\nslaDeadline field on every new Ticket correctly.\\n\\nStored in the database (not hardcoded in application.yml)\\nso an Administrator can change SLA targets without a\\ncode deployment or restart.\\n\\nExample values:\\nCRITICAL → responseHours: 1,  resolutionHours: 4\\nHIGH     → responseHours: 4,  resolutionHours: 8\\nMEDIUM   → responseHours: 8,  resolutionHours: 24\\nLOW      → responseHours: 24, resolutionHours: 72\\n\\n@EnableAudit: SLA changes must be tracked — a reduction in\\nresolution hours is a contractual change and requires a\\nfull audit trail showing who changed it and when.",
+  "dto": "mapstruct",
+  "fields": [
+    {
+      "fieldName": "priority",
+      "fieldType": "TicketPriority",
+      "fieldTypeDocumentation": "How urgently a ticket needs to be handled.\\nMatches Section 7 (Priority Levels) of the SRS.\\nDrives SLA deadlines — CRITICAL gets the shortest SLA.",
+      "fieldValidateRules": ["required", "unique"],
+      "fieldValues": "LOW,MEDIUM,HIGH,CRITICAL"
+    },
+    {
+      "fieldName": "responseHours",
+      "fieldType": "Integer",
+      "fieldValidateRules": ["required", "min"],
+      "fieldValidateRulesMin": "1"
+    },
+    {
+      "fieldName": "resolutionHours",
+      "fieldType": "Integer",
+      "fieldValidateRules": ["required", "min"],
+      "fieldValidateRulesMin": "1"
+    },
+    {
+      "fieldName": "isActive",
+      "fieldType": "Boolean",
+      "fieldValidateRules": ["required"]
+    }
+  ],
+  "jpaMetamodelFiltering": true,
+  "name": "SlaConfiguration",
+  "pagination": "pagination",
+  "relationships": [],
+  "searchEngine": "elasticsearch",
+  "service": "serviceImpl"
+}

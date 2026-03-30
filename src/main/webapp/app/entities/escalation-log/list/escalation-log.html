@@ -1,0 +1,223 @@
+<div>
+  <h2 id="page-heading" data-cy="EscalationLogHeading">
+    <span jhiTranslate="quieryMsApp.escalationLog.home.title">Escalation Logs</span>
+
+    <div class="d-flex justify-content-end">
+      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
+        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+        <span jhiTranslate="quieryMsApp.escalationLog.home.refreshListLabel">Refresh list</span>
+      </button>
+
+      <button
+        id="jh-create-entity"
+        data-cy="entityCreateButton"
+        class="btn btn-primary jh-create-entity create-escalation-log"
+        [routerLink]="['/escalation-log/new']"
+      >
+        <fa-icon icon="plus" />
+        <span class="hidden-sm-down" jhiTranslate="quieryMsApp.escalationLog.home.createLabel">Create a new Escalation Log</span>
+      </button>
+    </div>
+  </h2>
+
+  <jhi-alert-error />
+
+  <jhi-alert />
+
+  <form name="searchForm" class="row row-cols-sm-auto align-items-center">
+    <div class="col-sm-12">
+      <div class="input-group w-100 mt-3">
+        <label class="visually-hidden" for="currentSearch" jhiTranslate="quieryMsApp.escalationLog.home.search"
+          >Search for Escalation Log</label
+        >
+        <input
+          type="text"
+          class="form-control"
+          [(ngModel)]="currentSearch"
+          id="currentSearch"
+          name="currentSearch"
+          placeholder="{{ 'quieryMsApp.escalationLog.home.search' | translate }}"
+        />
+
+        <button class="btn btn-info" (click)="search(currentSearch())">
+          <fa-icon icon="search" />
+        </button>
+
+        @if (currentSearch()) {
+          <button class="btn btn-danger" (click)="search('')">
+            <fa-icon icon="trash-alt" />
+          </button>
+        }
+      </div>
+    </div>
+  </form>
+
+  <jhi-filter [filters]="filters" />
+
+  @if (escalationLogs().length === 0) {
+    <div class="alert alert-warning" id="no-result">
+      <span jhiTranslate="quieryMsApp.escalationLog.home.notFound">No Escalation Logs found</span>
+    </div>
+  } @else {
+    <div class="table-responsive table-entities" id="entities">
+      <table class="table table-striped" aria-describedby="page-heading">
+        <thead>
+          <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
+            <th scope="col" jhiSortBy="id">
+              <div class="d-flex">
+                <span jhiTranslate="global.field.id">ID</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="fromLevel">
+              <div class="d-flex">
+                <span jhiTranslate="quieryMsApp.escalationLog.fromLevel">From Level</span>
+                @if (!currentSearch()) {
+                  <fa-icon class="p-1" icon="sort" />
+                }
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="toLevel">
+              <div class="d-flex">
+                <span jhiTranslate="quieryMsApp.escalationLog.toLevel">To Level</span>
+                @if (!currentSearch()) {
+                  <fa-icon class="p-1" icon="sort" />
+                }
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="reason">
+              <div class="d-flex">
+                <span jhiTranslate="quieryMsApp.escalationLog.reason">Reason</span>
+                @if (!currentSearch()) {
+                  <fa-icon class="p-1" icon="sort" />
+                }
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="details">
+              <div class="d-flex">
+                <span jhiTranslate="quieryMsApp.escalationLog.details">Details</span>
+                @if (!currentSearch()) {
+                  <fa-icon class="p-1" icon="sort" />
+                }
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="escalatedAt">
+              <div class="d-flex">
+                <span jhiTranslate="quieryMsApp.escalationLog.escalatedAt">Escalated At</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="escalatedBy.email">
+              <div class="d-flex">
+                <span jhiTranslate="quieryMsApp.escalationLog.escalatedBy">Escalated By</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="assignedTo.email">
+              <div class="d-flex">
+                <span jhiTranslate="quieryMsApp.escalationLog.assignedTo">Assigned To</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="ticket.ticketNumber">
+              <div class="d-flex">
+                <span jhiTranslate="quieryMsApp.escalationLog.ticket">Ticket</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (escalationLog of escalationLogs(); track trackId(escalationLog)) {
+            <tr data-cy="entityTable">
+              <td>
+                <a [routerLink]="['/escalation-log', escalationLog.id, 'view']">{{ escalationLog.id }}</a>
+              </td>
+              <td [jhiTranslate]="'quieryMsApp.InquiryLevel.' + (escalationLog.fromLevel ?? 'null')">
+                {{ { null: '', LEVEL_1: 'LEVEL_1', LEVEL_2: 'LEVEL_2', LEVEL_3: 'LEVEL_3' }[escalationLog.fromLevel ?? 'null'] }}
+              </td>
+              <td [jhiTranslate]="'quieryMsApp.InquiryLevel.' + (escalationLog.toLevel ?? 'null')">
+                {{ { null: '', LEVEL_1: 'LEVEL_1', LEVEL_2: 'LEVEL_2', LEVEL_3: 'LEVEL_3' }[escalationLog.toLevel ?? 'null'] }}
+              </td>
+              <td [jhiTranslate]="'quieryMsApp.EscalationReason.' + (escalationLog.reason ?? 'null')">
+                {{
+                  {
+                    null: '',
+                    UNRESOLVED_WITHIN_SLA: 'UNRESOLVED_WITHIN_SLA',
+                    REQUIRES_HIGHER_EXPERTISE: 'REQUIRES_HIGHER_EXPERTISE',
+                    CLIENT_REQUEST: 'CLIENT_REQUEST',
+                    CRITICAL_IMPACT: 'CRITICAL_IMPACT',
+                    RECURRING_ISSUE: 'RECURRING_ISSUE',
+                  }[escalationLog.reason ?? 'null']
+                }}
+              </td>
+              <td>{{ escalationLog.details }}</td>
+              <td>{{ escalationLog.escalatedAt | formatMediumDatetime }}</td>
+              <td>
+                @if (escalationLog.escalatedBy) {
+                  <div>
+                    <a [routerLink]="['/user-profile', escalationLog.escalatedBy.id, 'view']">{{ escalationLog.escalatedBy.email }}</a>
+                  </div>
+                }
+              </td>
+              <td>
+                @if (escalationLog.assignedTo) {
+                  <div>
+                    <a [routerLink]="['/user-profile', escalationLog.assignedTo.id, 'view']">{{ escalationLog.assignedTo.email }}</a>
+                  </div>
+                }
+              </td>
+              <td>
+                @if (escalationLog.ticket) {
+                  <div>
+                    <a [routerLink]="['/ticket', escalationLog.ticket.id, 'view']">{{ escalationLog.ticket.ticketNumber }}</a>
+                  </div>
+                }
+              </td>
+              <td class="text-end">
+                <div class="btn-group">
+                  <a [routerLink]="['/escalation-log', escalationLog.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
+                    <fa-icon icon="eye" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.view">View</span>
+                  </a>
+
+                  <a [routerLink]="['/escalation-log', escalationLog.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
+                    <fa-icon icon="pencil-alt" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Edit</span>
+                  </a>
+
+                  <button type="submit" (click)="delete(escalationLog)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
+                    <fa-icon icon="times" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Delete</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  @if (escalationLogs().length > 0) {
+    <div>
+      <div class="d-flex justify-content-center">
+        <jhi-item-count [params]="{ page: page(), totalItems: totalItems(), itemsPerPage: itemsPerPage() }" />
+      </div>
+
+      <div class="d-flex justify-content-center">
+        <ngb-pagination
+          [collectionSize]="totalItems()"
+          [page]="page()"
+          [pageSize]="itemsPerPage()"
+          [maxSize]="5"
+          [rotate]="true"
+          [boundaryLinks]="true"
+          (pageChange)="navigateToPage($event)"
+        />
+      </div>
+    </div>
+  }
+</div>

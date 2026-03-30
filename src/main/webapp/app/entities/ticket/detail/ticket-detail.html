@@ -1,0 +1,143 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (ticket(); as ticketRef) {
+      <div>
+        <h2 data-cy="ticketDetailsHeading"><span jhiTranslate="quieryMsApp.ticket.detail.title">Ticket</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ ticketRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.ticket.ticketNumber">Ticket Number</span></dt>
+          <dd>
+            <span>{{ ticketRef.ticketNumber }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.ticket.title">Title</span></dt>
+          <dd>
+            <span>{{ ticketRef.title }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.ticket.description">Description</span></dt>
+          <dd>
+            <span>{{ ticketRef.description }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.ticket.category">Category</span></dt>
+          <dd>
+            <span [jhiTranslate]="'quieryMsApp.TicketCategory.' + (ticketRef.category ?? 'null')">{{
+              {
+                null: '',
+                BUG_DEFECT: 'BUG_DEFECT',
+                USER_SUPPORT: 'USER_SUPPORT',
+                ACCESS_ISSUE: 'ACCESS_ISSUE',
+                PERFORMANCE_ISSUE: 'PERFORMANCE_ISSUE',
+                CONFIGURATION_ISSUE: 'CONFIGURATION_ISSUE',
+                DATA_ISSUE: 'DATA_ISSUE',
+                ENHANCEMENT_REQUEST: 'ENHANCEMENT_REQUEST',
+                INFRASTRUCTURE_ISSUE: 'INFRASTRUCTURE_ISSUE',
+              }[ticketRef.category ?? 'null']
+            }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.ticket.priority">Priority</span></dt>
+          <dd>
+            <span [jhiTranslate]="'quieryMsApp.TicketPriority.' + (ticketRef.priority ?? 'null')">{{
+              { null: '', LOW: 'LOW', MEDIUM: 'MEDIUM', HIGH: 'HIGH', CRITICAL: 'CRITICAL' }[ticketRef.priority ?? 'null']
+            }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.ticket.status">Status</span></dt>
+          <dd>
+            <span [jhiTranslate]="'quieryMsApp.TicketStatus.' + (ticketRef.status ?? 'null')">{{
+              {
+                null: '',
+                NEW: 'NEW',
+                UNDER_REVIEW: 'UNDER_REVIEW',
+                ASSIGNED: 'ASSIGNED',
+                IN_PROGRESS: 'IN_PROGRESS',
+                WAITING_FOR_CLIENT: 'WAITING_FOR_CLIENT',
+                ESCALATED: 'ESCALATED',
+                RESOLVED: 'RESOLVED',
+                CLOSED: 'CLOSED',
+                REOPENED: 'REOPENED',
+              }[ticketRef.status ?? 'null']
+            }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.ticket.inquiryLevel">Inquiry Level</span></dt>
+          <dd>
+            <span [jhiTranslate]="'quieryMsApp.InquiryLevel.' + (ticketRef.inquiryLevel ?? 'null')">{{
+              { null: '', LEVEL_1: 'LEVEL_1', LEVEL_2: 'LEVEL_2', LEVEL_3: 'LEVEL_3' }[ticketRef.inquiryLevel ?? 'null']
+            }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.ticket.slaDeadline">Sla Deadline</span></dt>
+          <dd>
+            <span>{{ ticketRef.slaDeadline | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.ticket.resolvedAt">Resolved At</span></dt>
+          <dd>
+            <span>{{ ticketRef.resolvedAt | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.ticket.closedAt">Closed At</span></dt>
+          <dd>
+            <span>{{ ticketRef.closedAt | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.ticket.resolutionDetails">Resolution Details</span></dt>
+          <dd>
+            <span>{{ ticketRef.resolutionDetails }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.ticket.clientConfirmed">Client Confirmed</span></dt>
+          <dd>
+            <span>{{ ticketRef.clientConfirmed }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.ticket.reopenReason">Reopen Reason</span></dt>
+          <dd>
+            <span>{{ ticketRef.reopenReason }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.ticket.project">Project</span></dt>
+          <dd>
+            @if (ticket()!.project) {
+              <div>
+                <a [routerLink]="['/project', ticket()!.project?.id, 'view']">{{ ticketRef.project?.projectName }}</a>
+              </div>
+            }
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.ticket.client">Client</span></dt>
+          <dd>
+            @if (ticket()!.client) {
+              <div>
+                <a [routerLink]="['/client', ticket()!.client?.id, 'view']">{{ ticketRef.client?.companyName }}</a>
+              </div>
+            }
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.ticket.createdBy">Created By</span></dt>
+          <dd>
+            @if (ticket()!.createdBy) {
+              <div>
+                <a [routerLink]="['/user-profile', ticket()!.createdBy?.id, 'view']">{{ ticketRef.createdBy?.email }}</a>
+              </div>
+            }
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.ticket.assignedTo">Assigned To</span></dt>
+          <dd>
+            @if (ticket()!.assignedTo) {
+              <div>
+                <a [routerLink]="['/user-profile', ticket()!.assignedTo?.id, 'view']">{{ ticketRef.assignedTo?.email }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Back</span>
+        </button>
+
+        <button type="button" [routerLink]="['/ticket', ticketRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Edit</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

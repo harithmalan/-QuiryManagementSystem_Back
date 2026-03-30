@@ -1,0 +1,78 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (notification(); as notificationRef) {
+      <div>
+        <h2 data-cy="notificationDetailsHeading"><span jhiTranslate="quieryMsApp.notification.detail.title">Notification</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ notificationRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.notification.type">Type</span></dt>
+          <dd>
+            <span [jhiTranslate]="'quieryMsApp.NotificationType.' + (notificationRef.type ?? 'null')">{{
+              {
+                null: '',
+                TICKET_CREATED: 'TICKET_CREATED',
+                TICKET_ASSIGNED: 'TICKET_ASSIGNED',
+                TICKET_UPDATED: 'TICKET_UPDATED',
+                TICKET_ESCALATED: 'TICKET_ESCALATED',
+                SLA_BREACH: 'SLA_BREACH',
+                TICKET_RESOLVED: 'TICKET_RESOLVED',
+                TICKET_CLOSED: 'TICKET_CLOSED',
+                TICKET_REOPENED: 'TICKET_REOPENED',
+              }[notificationRef.type ?? 'null']
+            }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.notification.message">Message</span></dt>
+          <dd>
+            <span>{{ notificationRef.message }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.notification.isRead">Is Read</span></dt>
+          <dd>
+            <span>{{ notificationRef.isRead }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.notification.sentAt">Sent At</span></dt>
+          <dd>
+            <span>{{ notificationRef.sentAt | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.notification.readAt">Read At</span></dt>
+          <dd>
+            <span>{{ notificationRef.readAt | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.notification.recipient">Recipient</span></dt>
+          <dd>
+            @if (notification()!.recipient) {
+              <div>
+                <a [routerLink]="['/user-profile', notification()!.recipient?.id, 'view']">{{ notificationRef.recipient?.email }}</a>
+              </div>
+            }
+          </dd>
+          <dt><span jhiTranslate="quieryMsApp.notification.ticket">Ticket</span></dt>
+          <dd>
+            @if (notification()!.ticket) {
+              <div>
+                <a [routerLink]="['/ticket', notification()!.ticket?.id, 'view']">{{ notificationRef.ticket?.ticketNumber }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Back</span>
+        </button>
+
+        <button type="button" [routerLink]="['/notification', notificationRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Edit</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

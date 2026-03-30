@@ -1,0 +1,587 @@
+
+// ============================================================
+// GeoEDGE — Inquiry Management System
+// JDL Schema with @EnableAudit
+// Generated for: JHipster + Spring Boot + Angular + PostgreSQL
+//                + Keycloak + NgRx + Elasticsearch
+// ============================================================
+
+
+// ============================================================
+// SECTION 1 — ENUMS
+// Fixed-value lists used across multiple entities.
+// Database gets type-safe columns; frontend gets dropdowns.
+// ============================================================
+
+/**
+ * Every stage a ticket can be in during its lifecycle.
+ * Matches Section 5 (Ticket Workflow) of the SRS exactly.
+ */
+enum TicketStatus {
+    NEW,                 // Just submitted, not yet looked at
+    UNDER_REVIEW,        // Being assessed by a support officer
+    ASSIGNED,            // Assigned to a specific person/team
+    IN_PROGRESS,         // Actively being worked on
+    WAITING_FOR_CLIENT,  // Staff needs info from the client
+    ESCALATED,           // Moved to a higher support level
+    RESOLVED,            // Solution has been provided
+    CLOSED,              // Client confirmed resolution
+    REOPENED             // Client rejected resolution or issue recurred
+}
+
+/**
+ * How urgently a ticket needs to be handled.
+ * Matches Section 7 (Priority Levels) of the SRS.
+ * Drives SLA deadlines — CRITICAL gets the shortest SLA.
+ */
+enum TicketPriority {
+    LOW,
+    MEDIUM,
+    HIGH,
+    CRITICAL
+}
+
+/**
+ * What type of problem the ticket is about.
+ * Matches Section 7 (Categories) of the SRS.
+ * Used for filtering, routing, and reporting.
+ */
+enum TicketCategory {
+    BUG_DEFECT,
+    USER_SUPPORT,
+    ACCESS_ISSUE,
+    PERFORMANCE_ISSUE,
+    CONFIGURATION_ISSUE,
+    DATA_ISSUE,
+    ENHANCEMENT_REQUEST,
+    INFRASTRUCTURE_ISSUE
+}
+
+/**
+ * Which support tier handles this ticket.
+ * Matches Section 4 (Inquiry Levels) of the SRS.
+ * LEVEL_1 = Support Officers, LEVEL_2 = Technical, LEVEL_3 = Developers.
+ */
+enum InquiryLevel {
+    LEVEL_1,
+    LEVEL_2,
+    LEVEL_3
+}
+
+/**
+ * Whether a client account is currently active or deactivated.
+ * Inactive clients cannot raise new tickets.
+ */
+enum ClientStatus {
+    ACTIVE,
+    INACTIVE
+}
+
+/**
+ * Every event that can trigger a notification to a user.
+ * Matches Section 10 (Notifications and Alerts) of the SRS.
+ */
+enum NotificationType {
+    TICKET_CREATED,
+    TICKET_ASSIGNED,
+    TICKET_UPDATED,
+    TICKET_ESCALATED,
+    SLA_BREACH,
+    TICKET_RESOLVED,
+    TICKET_CLOSED,
+    TICKET_REOPENED
+}
+
+/**
+ * Standard reasons why a ticket gets escalated.
+ * Stored in EscalationLog so management can analyse patterns.
+ */
+enum EscalationReason {
+    UNRESOLVED_WITHIN_SLA,
+    REQUIRES_HIGHER_EXPERTISE,
+    CLIENT_REQUEST,
+    CRITICAL_IMPACT,
+    RECURRING_ISSUE
+}
+
+/**
+ * Whether an attachment belongs to a ticket or a comment.
+ */
+enum AttachmentSource {
+    TICKET,
+    COMMENT
+}
+
+
+// ============================================================
+// SECTION 2 — ENTITIES
+// Each entity → PostgreSQL table + JPA @Entity + Spring Data
+// repository + REST API endpoint + Angular page (via JHipster).
+// ============================================================
+
+/**
+ * CLIENT
+ * Represents a GeoEDGE customer company.
+ * Matches Section 3.1 (Client Management) of the SRS.
+ *
+ * One Client → many Projects.
+ * One Client → many Tickets.
+ * One Client → many UserProfiles (external users).
+ *
+ * @EnableAudit: tracks all create/update/delete changes
+ * to client records so management can see when a client
+ * was added, warranty dates changed, or status deactivated.
+ */
+@EnableAudit
+entity Client {
+    companyName     String      required minlength(2) maxlength(100),
+    contactEmail    String      required maxlength(100),
+    contactPhone    String      maxlength(20),
+    address         TextBlob,
+    warrantyStart   LocalDate   required,
+    warrantyEnd     LocalDate   required,
+    supportStart    LocalDate,
+    supportEnd      LocalDate,
+    status          ClientStatus required,
+    notes           TextBlob
+}
+
+/**
+ * PROJECT
+ * A specific software product delivered to a Client.
+ * Matches Section 3.1 (Link projects to clients) of the SRS.
+ *
+ * Tickets are always raised against a Project, not just a Client.
+ * This lets reporting identify which product has the most issues.
+ *
+ * @EnableAudit: tracks project name changes, go-live date
+ * updates, and active/inactive status changes over time.
+ */
+@EnableAudit
+entity Project {
+    projectName     String      required minlength(2) maxlength(150),
+    projectCode     String      required unique maxlength(50),
+    description     TextBlob,
+    startDate       LocalDate,
+    goLiveDate      LocalDate,
+    isActive        Boolean     required
+}
+
+/**
+ * USER PROFILE
+ * Application-level user data linked to Keycloak accounts.
+ *
+ * Keycloak manages authentication (login, password, MFA, roles).
+ * UserProfile stores the business data your app needs — name,
+ * department, which client they belong to (if external).
+ *
+ * keycloakId is the bridge: stores Keycloak's internal UUID
+ * so the app can look up the profile for any logged-in user.
+ *
+ * Internal staff (GeoEDGE employees): client field is null.
+ * External users (client contacts): client field is set.
+ *
+ * @EnableAudit: tracks department changes, role reassignments,
+ * and account deactivations for compliance and HR audit trails.
+ */
+@EnableAudit
+entity UserProfile {
+    keycloakId      String      required unique maxlength(36),
+    firstName       String      required maxlength(50),
+    lastName        String      required maxlength(50),
+    email           String      required unique maxlength(100),
+    phone           String      maxlength(20),
+    department      String      maxlength(100),
+    jobTitle        String      maxlength(100),
+    isActive        Boolean     required
+}
+
+/**
+ * TICKET
+ * The central entity of the entire system.
+ * Matches Section 3.3 (Ticket Management) and
+ * Section 6 (Data Requirements) of the SRS.
+ *
+ * Every field maps directly to an SRS data requirement:
+ *   ticketNumber     → auto-generated human-readable ID (e.g. GEO-0042)
+ *   title            → brief summary of the issue
+ *   description      → full details from the client
+ *   category         → routing and reporting classification
+ *   priority         → drives SLA deadline calculation
+ *   status           → current lifecycle stage (from TicketStatus enum)
+ *   inquiryLevel     → which team handles it (L1/L2/L3)
+ *   slaDeadline      → calculated from priority at creation via SlaConfiguration
+ *   resolvedAt       → timestamp when staff marked as resolved
+ *   closedAt         → timestamp when client confirmed closure
+ *   resolutionDetails→ what was done to fix the issue
+ *   clientConfirmed  → true when client clicks "Confirm Resolution"
+ *   reopenReason     → captured if client rejects resolution
+ *
+ * @EnableAudit: every status change, reassignment, priority
+ * update, and SLA modification is tracked — this is the most
+ * important audit trail in the entire system.
+ */
+@EnableAudit
+entity Ticket {
+    ticketNumber        String          required unique maxlength(20),
+    title               String          required minlength(5) maxlength(200),
+    description         TextBlob        required,
+    category            TicketCategory  required,
+    priority            TicketPriority  required,
+    status              TicketStatus    required,
+    inquiryLevel        InquiryLevel    required,
+    slaDeadline         Instant,
+    resolvedAt          Instant,
+    closedAt            Instant,
+    resolutionDetails   TextBlob,
+    clientConfirmed     Boolean,
+    reopenReason        TextBlob
+}
+
+/**
+ * TICKET COMMENT
+ * A single message in the ticket's conversation thread.
+ * Matches Section 3.4 (Communication Management) of the SRS.
+ *
+ * isInternal = true  → visible to staff only (internal note).
+ *                       Shows with yellow highlight in the UI.
+ * isInternal = false → visible to both staff and the client.
+ *
+ * This single flag replaces two separate comment tables and
+ * keeps the full conversation in one ordered thread.
+ *
+ * @EnableAudit: comment edits and deletions are tracked so
+ * there is always a complete record of what was communicated
+ * and when — required by audit and SLA compliance rules.
+ */
+@EnableAudit
+entity TicketComment {
+    content         TextBlob    required,
+    isInternal      Boolean     required
+}
+
+/**
+ * ATTACHMENT
+ * A file uploaded to either a Ticket or a Comment.
+ * Matches Section 3.4 (Support file attachments) of the SRS.
+ *
+ * filePath stores the server-side location or cloud storage key
+ * (e.g. an S3 object key or MinIO path).
+ * source distinguishes whether this was attached at the ticket
+ * level or inside a specific comment — drives the UI display.
+ *
+ * @EnableAudit: file upload and deletion history is tracked
+ * so there is always a record of what evidence was submitted
+ * with a ticket, even if a file is later removed.
+ */
+@EnableAudit
+entity Attachment {
+    fileName        String              required maxlength(255),
+    fileType        String              maxlength(100),
+    fileSizeKb      Long,
+    filePath        String              required maxlength(500),
+    source          AttachmentSource    required
+}
+
+/**
+ * ESCALATION LOG
+ * An immutable historical record every time a ticket moves
+ * between support levels.
+ * Matches Section 3.5 (Escalation Management) of the SRS.
+ *
+ * fromLevel + toLevel together show the direction of the move.
+ * reason is chosen from EscalationReason enum (not free text)
+ * so management can aggregate and report on escalation patterns.
+ * details allows the escalating officer to add a free-text note.
+ *
+ * Records are NEVER deleted — management uses this history to
+ * identify why tickets repeatedly escalate from L1 to L2 and
+ * whether SLA improvements are needed.
+ *
+ * @EnableAudit: double-audits escalations for compliance —
+ * the EscalationLog itself is immutable, but the audit trail
+ * captures if anyone attempts to tamper with a log entry.
+ */
+@EnableAudit
+entity EscalationLog {
+    fromLevel       InquiryLevel        required,
+    toLevel         InquiryLevel        required,
+    reason          EscalationReason    required,
+    details         TextBlob,
+    escalatedAt     Instant             required
+}
+
+/**
+ * NOTIFICATION
+ * A system message sent to a specific user for a specific event.
+ * Matches Section 10 (Notifications and Alerts) of the SRS.
+ *
+ * isRead tracks whether the user has seen it (bell badge count).
+ * readAt records when they opened it (useful for audit).
+ * Linking to a Ticket lets the notification navigate directly
+ * to the relevant ticket when the user clicks the notification.
+ *
+ * @EnableAudit: tracks notification delivery and read status —
+ * required to prove SLA breach warnings were actually sent.
+ */
+@EnableAudit
+entity Notification {
+    type        NotificationType    required,
+    message     TextBlob            required,
+    isRead      Boolean             required,
+    sentAt      Instant             required,
+    readAt      Instant
+}
+
+/**
+ * SLA CONFIGURATION
+ * Defines response and resolution hours per priority level.
+ * Not in the SRS explicitly but required to calculate the
+ * slaDeadline field on every new Ticket correctly.
+ *
+ * Stored in the database (not hardcoded in application.yml)
+ * so an Administrator can change SLA targets without a
+ * code deployment or restart.
+ *
+ * Example values:
+ *   CRITICAL → responseHours: 1,  resolutionHours: 4
+ *   HIGH     → responseHours: 4,  resolutionHours: 8
+ *   MEDIUM   → responseHours: 8,  resolutionHours: 24
+ *   LOW      → responseHours: 24, resolutionHours: 72
+ *
+ * @EnableAudit: SLA changes must be tracked — a reduction in
+ * resolution hours is a contractual change and requires a
+ * full audit trail showing who changed it and when.
+ */
+@EnableAudit
+entity SlaConfiguration {
+    priority            TicketPriority  required unique,
+    responseHours       Integer         required min(1),
+    resolutionHours     Integer         required min(1),
+    isActive            Boolean         required
+}
+
+/**
+ * ENTITY AUDIT EVENT
+ * Required by generator-jhipster-entity-audit plugin.
+ *
+ * Every time a @EnableAudit entity is created, updated, or
+ * deleted, the plugin writes one row here — capturing a full
+ * JSON snapshot of the entity at that exact point in time.
+ *
+ * Fields:
+ *   entityId      → PK of the changed record (stored as Long)
+ *   entityType    → Simple class name e.g. "Ticket", "Client"
+ *   action        → "CREATE", "UPDATE", or "DELETE"
+ *   entityValue   → Full JSON of the entity at this moment
+ *   commitVersion → Monotonically increasing version counter
+ *                   per entity (enables diff between versions)
+ *   modifiedBy    → Keycloak login of who made the change
+ *   modifiedDate  → Exact UTC timestamp of the change
+ *
+ * IMPORTANT RULES:
+ *   1. Do NOT add @EnableAudit here — auditing the audit table
+ *      causes infinite recursion and a stack overflow.
+ *   2. Do NOT add this entity to dto, service, or search blocks —
+ *      the plugin manages its own service and repository. Adding
+ *      a generated one causes a Spring bean conflict at startup.
+ *   3. Do NOT hand-edit the Liquibase changelog for this table —
+ *      it is fully managed by the plugin's own changelog entry.
+ *   4. EntityAuditEvent IS included in filter and paginate so
+ *      the admin audit history screen can page and filter by
+ *      entityType, action, modifiedBy, or date range.
+ */
+entity EntityAuditEvent {
+    entityId        Long        required,
+    entityType      String      required maxlength(255),
+    action          String      required maxlength(20),
+    entityValue     TextBlob,
+    commitVersion   Integer,
+    modifiedBy      String      maxlength(100),
+    modifiedDate    Instant     required
+}
+
+
+// ============================================================
+// SECTION 3 — RELATIONSHIPS
+// Define FK columns in PostgreSQL and @ManyToOne / @OneToMany
+// JPA annotations in the generated entity classes.
+// ============================================================
+
+// --- Client ↔ Project ---
+// One client company can have multiple projects.
+// A project always belongs to exactly one client.
+relationship ManyToOne {
+    Project{client(companyName) required} to Client
+}
+
+// --- Client ↔ UserProfile ---
+// External (client) users belong to a client company.
+// Internal GeoEDGE staff have no client — field is nullable.
+relationship ManyToOne {
+    UserProfile{client(companyName)} to Client
+}
+
+// --- Ticket core relationships ---
+// Every ticket must have a project, client, and creator.
+// assignedTo is nullable — a new ticket has no assignee yet.
+relationship ManyToOne {
+    Ticket{project(projectName) required}   to Project,
+    Ticket{client(companyName) required}    to Client,
+    Ticket{createdBy(email) required}       to UserProfile,
+    Ticket{assignedTo(email)}               to UserProfile
+}
+
+// --- Ticket ↔ TicketComment ---
+// One ticket has many comments (the full conversation thread).
+// Each comment belongs to exactly one ticket.
+relationship OneToMany {
+    Ticket{comments} to TicketComment{ticket(ticketNumber) required}
+}
+
+// --- TicketComment ↔ Author ---
+// Every comment was written by exactly one user (staff or client).
+relationship ManyToOne {
+    TicketComment{author(email) required} to UserProfile
+}
+
+// --- Ticket ↔ Attachment ---
+// One ticket can have many file attachments directly.
+relationship OneToMany {
+    Ticket{attachments} to Attachment{ticket(ticketNumber) required}
+}
+
+// --- TicketComment ↔ Attachment ---
+// A comment can also have its own attachments (nullable FK).
+// uploadedBy is always required regardless of source.
+relationship ManyToOne {
+    Attachment{comment}                     to TicketComment,
+    Attachment{uploadedBy(email) required}  to UserProfile
+}
+
+// --- Ticket ↔ EscalationLog ---
+// One ticket can be escalated multiple times (L1→L2, L2→L3).
+// Each log entry records exactly one escalation event.
+relationship OneToMany {
+    Ticket{escalations} to EscalationLog{ticket(ticketNumber) required}
+}
+
+// --- EscalationLog ↔ Users ---
+// escalatedBy: who performed the escalation action.
+// assignedTo:  who the ticket was handed to after escalation (nullable).
+relationship ManyToOne {
+    EscalationLog{escalatedBy(email) required}  to UserProfile,
+    EscalationLog{assignedTo(email)}            to UserProfile
+}
+
+// --- Notification ↔ Recipient and Ticket ---
+// Every notification is addressed to exactly one user.
+// ticket is nullable — some notifications are system-wide,
+// not tied to a specific ticket.
+relationship ManyToOne {
+    Notification{recipient(email) required}     to UserProfile,
+    Notification{ticket(ticketNumber)}          to Ticket
+}
+
+// EntityAuditEvent has NO relationships intentionally.
+// It is a standalone audit log with no FK dependencies,
+// so audit records survive even if the original entity
+// is deleted from the system.
+
+
+// ============================================================
+// SECTION 4 — JHIPSTER OPTIONS
+// Control what code gets generated around each entity.
+// ============================================================
+
+/**
+ * DTOs (Data Transfer Objects) via MapStruct
+ *
+ * Without DTOs: API returns raw JPA entities → exposes internal
+ * fields, causes infinite loops on bidirectional relationships,
+ * and couples frontend changes to backend entity changes.
+ *
+ * With DTOs: the API has its own clean contract. Entities can
+ * change internally without breaking the API, and you control
+ * exactly what data the frontend receives.
+ *
+ * MapStruct generates the conversion code automatically.
+ *
+ * EntityAuditEvent is EXCLUDED — the plugin manages its own
+ * read-only DTO projection. A generated one would conflict.
+ */
+dto Client, Project, UserProfile, Ticket, TicketComment, Attachment, EscalationLog, Notification, SlaConfiguration with mapstruct
+
+/**
+ * Service layer with interface + implementation classes
+ *
+ * serviceImpl generates both a XxxService interface and a
+ * XxxServiceImpl class. Business logic lives here:
+ *   - SLA deadline calculation on ticket creation
+ *   - Auto-assigning inquiry level from category
+ *   - Escalation rules and level progression (L1→L2→L3)
+ *   - Notification dispatch on status change
+ *   - Client confirmation and reopen workflows
+ *
+ * EntityAuditEvent is EXCLUDED — the plugin wires its own
+ * EntityAuditEventService. Generating a second one causes
+ * a duplicate Spring bean conflict at startup.
+ */
+service Client, Project, UserProfile, Ticket, TicketComment, Attachment, EscalationLog, Notification, SlaConfiguration with serviceImpl
+
+/**
+ * Pagination
+ *
+ * Tickets, comments, notifications, and escalations can grow
+ * to thousands of records. Without pagination a single API
+ * call could return 50,000 rows — crashing the browser.
+ *
+ * pagination      → page-based (page 1 of N, next/prev buttons)
+ *                   Used for entities displayed in full-page tables.
+ * infinite-scroll → load more as the user scrolls down
+ *                   Used for comment and attachment lists inside
+ *                   the ticket detail modal.
+ *
+ * EntityAuditEvent uses pagination so the audit history
+ * screen can page through potentially huge event tables.
+ * SlaConfiguration and UserProfile are small tables —
+ * pagination is optional but included for consistency.
+ */
+paginate Ticket, Client, Project, EscalationLog, Notification, SlaConfiguration, UserProfile, EntityAuditEvent with pagination
+paginate TicketComment, Attachment with infinite-scroll
+
+/**
+ * Filtering (JHipster Criteria / QueryDSL)
+ *
+ * Generates filter parameters on all GET endpoints so the
+ * frontend can query like:
+ *   GET /api/tickets?status.equals=IN_PROGRESS&priority.equals=CRITICAL
+ *   GET /api/tickets?slaDeadline.lessThan=2025-04-01T00:00:00Z
+ *   GET /api/entity-audit-events?entityType.equals=Ticket&action.equals=UPDATE
+ *
+ * Used by:
+ *   - Ticket list page (status tabs, priority dropdown, search)
+ *   - Reports dashboard (filter by date range, category, level)
+ *   - Admin audit history (filter by entity, action, user, date)
+ *
+ * EntityAuditEvent IS included so the audit UI can filter
+ * by entityType, action, modifiedBy, or date range.
+ */
+filter Client, Project, UserProfile, Ticket, TicketComment, Attachment, EscalationLog, Notification, SlaConfiguration, EntityAuditEvent
+
+/**
+ * Search (Elasticsearch)
+ *
+ * Full-text search across ticket titles, descriptions, comments,
+ * client names, and project names — powers the global search bar.
+ *
+ * EntityAuditEvent is intentionally EXCLUDED:
+ *   1. Its entityValue field is a raw JSON blob — indexing it
+ *      would bloat Elasticsearch with duplicated data.
+ *   2. Audit records are queried by exact field match
+ *      (entityType, action, modifiedBy) — use filter, not search.
+ *   3. The plugin does not register an Elasticsearch repository
+ *      for EntityAuditEvent; including it here causes a
+ *      missing-bean error at startup.
+ */
+search Client, Project, UserProfile, Ticket, TicketComment, Attachment, EscalationLog, Notification, SlaConfiguration with elasticsearch
