@@ -66,7 +66,7 @@ public class TicketDTO implements Serializable {
     private ClientDTO client;
 
     @NotNull
-    private UserProfileDTO createdBy;
+    private UserProfileDTO creator;
 
     private UserProfileDTO assignedTo;
 
@@ -198,12 +198,12 @@ public class TicketDTO implements Serializable {
         this.client = client;
     }
 
-    public UserProfileDTO getCreatedBy() {
-        return createdBy;
+    public UserProfileDTO getCreator() {
+        return creator;
     }
 
-    public void setCreatedBy(UserProfileDTO createdBy) {
-        this.createdBy = createdBy;
+    public void setCreator(UserProfileDTO creator) {
+        this.creator = creator;
     }
 
     public UserProfileDTO getAssignedTo() {
@@ -255,7 +255,7 @@ public class TicketDTO implements Serializable {
             ", reopenReason='" + getReopenReason() + "'" +
             ", project=" + getProject() +
             ", client=" + getClient() +
-            ", createdBy=" + getCreatedBy() +
+            ", createdBy=" + getCreator() +
             ", assignedTo=" + getAssignedTo() +
             "}";
     }

@@ -29,7 +29,7 @@ import org.hibernate.annotations.CacheConcurrencyStrategy;
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 @org.springframework.data.elasticsearch.annotations.Document(indexName = "ticketcomment")
 @SuppressWarnings("common-java:DuplicatedBlocks")
-public class TicketComment implements Serializable {
+public class TicketComment extends AbstractAuditingEntity<Long> implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -42,6 +42,7 @@ public class TicketComment implements Serializable {
     private Long id;
 
     @Lob
+    @org.hibernate.annotations.JdbcTypeCode(java.sql.Types.LONGVARCHAR)
     @Column(name = "content", nullable = false)
     @org.springframework.data.elasticsearch.annotations.MultiField(
         mainField = @org.springframework.data.elasticsearch.annotations.Field(

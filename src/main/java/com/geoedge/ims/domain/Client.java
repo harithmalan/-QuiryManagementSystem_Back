@@ -27,7 +27,7 @@ import org.hibernate.annotations.CacheConcurrencyStrategy;
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 @org.springframework.data.elasticsearch.annotations.Document(indexName = "client")
 @SuppressWarnings("common-java:DuplicatedBlocks")
-public class Client implements Serializable {
+public class Client extends AbstractAuditingEntity<Long> implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -90,6 +90,7 @@ public class Client implements Serializable {
     private String contactPhone;
 
     @Lob
+    @org.hibernate.annotations.JdbcTypeCode(java.sql.Types.LONGVARCHAR)
     @Column(name = "address")
     @org.springframework.data.elasticsearch.annotations.MultiField(
         mainField = @org.springframework.data.elasticsearch.annotations.Field(
@@ -126,6 +127,7 @@ public class Client implements Serializable {
     private ClientStatus status;
 
     @Lob
+    @org.hibernate.annotations.JdbcTypeCode(java.sql.Types.LONGVARCHAR)
     @Column(name = "notes")
     @org.springframework.data.elasticsearch.annotations.MultiField(
         mainField = @org.springframework.data.elasticsearch.annotations.Field(

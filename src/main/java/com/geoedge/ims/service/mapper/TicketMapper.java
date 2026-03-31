@@ -17,7 +17,7 @@ import org.mapstruct.*;
 public interface TicketMapper extends EntityMapper<TicketDTO, Ticket> {
     @Mapping(target = "project", source = "project", qualifiedByName = "projectProjectName")
     @Mapping(target = "client", source = "client", qualifiedByName = "clientCompanyName")
-    @Mapping(target = "createdBy", source = "createdBy", qualifiedByName = "userProfileEmail")
+    @Mapping(target = "creator", source = "creator", qualifiedByName = "userProfileEmail")
     @Mapping(target = "assignedTo", source = "assignedTo", qualifiedByName = "userProfileEmail")
     TicketDTO toDto(Ticket s);
 

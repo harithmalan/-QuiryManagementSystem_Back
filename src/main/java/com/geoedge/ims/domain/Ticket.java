@@ -14,6 +14,7 @@ import java.util.HashSet;
 import java.util.Set;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 /**
  * TICKET
@@ -44,6 +45,8 @@ import org.hibernate.annotations.CacheConcurrencyStrategy;
 @Table(name = "ticket")
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 @org.springframework.data.elasticsearch.annotations.Document(indexName = "ticket")
+@EntityListeners(AuditingEntityListener.class)
+@JsonIgnoreProperties(value = { "createdBy", "createdDate", "lastModifiedBy", "lastModifiedDate" }, allowGetters = true)
 @SuppressWarnings("common-java:DuplicatedBlocks")
 public class Ticket implements Serializable {
 
@@ -56,6 +59,22 @@ public class Ticket implements Serializable {
     @Column(name = "id")
     @org.springframework.data.elasticsearch.annotations.Field(type = org.springframework.data.elasticsearch.annotations.FieldType.Long)
     private Long id;
+
+    @org.springframework.data.annotation.CreatedBy
+    @Column(name = "created_by", nullable = false, length = 50, updatable = false)
+    private String createdBy;
+
+    @org.springframework.data.annotation.CreatedDate
+    @Column(name = "created_date", updatable = false)
+    private Instant createdDate = Instant.now();
+
+    @org.springframework.data.annotation.LastModifiedBy
+    @Column(name = "last_modified_by", length = 50)
+    private String lastModifiedBy;
+
+    @org.springframework.data.annotation.LastModifiedDate
+    @Column(name = "last_modified_date")
+    private Instant lastModifiedDate = Instant.now();
 
     @NotNull
     @Size(max = 20)
@@ -92,6 +111,7 @@ public class Ticket implements Serializable {
     private String title;
 
     @Lob
+    @org.hibernate.annotations.JdbcTypeCode(java.sql.Types.LONGVARCHAR)
     @Column(name = "description", nullable = false)
     @org.springframework.data.elasticsearch.annotations.MultiField(
         mainField = @org.springframework.data.elasticsearch.annotations.Field(
@@ -153,6 +173,7 @@ public class Ticket implements Serializable {
     private Instant closedAt;
 
     @Lob
+    @org.hibernate.annotations.JdbcTypeCode(java.sql.Types.LONGVARCHAR)
     @Column(name = "resolution_details")
     @org.springframework.data.elasticsearch.annotations.MultiField(
         mainField = @org.springframework.data.elasticsearch.annotations.Field(
@@ -173,6 +194,7 @@ public class Ticket implements Serializable {
     private Boolean clientConfirmed;
 
     @Lob
+    @org.hibernate.annotations.JdbcTypeCode(java.sql.Types.LONGVARCHAR)
     @Column(name = "reopen_reason")
     @org.springframework.data.elasticsearch.annotations.MultiField(
         mainField = @org.springframework.data.elasticsearch.annotations.Field(
@@ -217,8 +239,9 @@ public class Ticket implements Serializable {
 
     @ManyToOne(optional = false)
     @NotNull
+    @JoinColumn(name = "created_by_id")
     @JsonIgnoreProperties(value = { "client" }, allowSetters = true)
-    private UserProfile createdBy;
+    private UserProfile creator;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JsonIgnoreProperties(value = { "client" }, allowSetters = true)
@@ -237,6 +260,58 @@ public class Ticket implements Serializable {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public Ticket createdBy(String createdBy) {
+        this.createdBy = createdBy;
+        return this;
+    }
+
+    public void setCreatedBy(String createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    public Instant getCreatedDate() {
+        return createdDate;
+    }
+
+    public Ticket createdDate(Instant createdDate) {
+        this.createdDate = createdDate;
+        return this;
+    }
+
+    public void setCreatedDate(Instant createdDate) {
+        this.createdDate = createdDate;
+    }
+
+    public String getLastModifiedBy() {
+        return lastModifiedBy;
+    }
+
+    public Ticket lastModifiedBy(String lastModifiedBy) {
+        this.lastModifiedBy = lastModifiedBy;
+        return this;
+    }
+
+    public void setLastModifiedBy(String lastModifiedBy) {
+        this.lastModifiedBy = lastModifiedBy;
+    }
+
+    public Instant getLastModifiedDate() {
+        return lastModifiedDate;
+    }
+
+    public Ticket lastModifiedDate(Instant lastModifiedDate) {
+        this.lastModifiedDate = lastModifiedDate;
+        return this;
+    }
+
+    public void setLastModifiedDate(Instant lastModifiedDate) {
+        this.lastModifiedDate = lastModifiedDate;
     }
 
     public String getTicketNumber() {
@@ -527,16 +602,16 @@ public class Ticket implements Serializable {
         return this;
     }
 
-    public UserProfile getCreatedBy() {
-        return this.createdBy;
+    public UserProfile getCreator() {
+        return this.creator;
     }
 
-    public void setCreatedBy(UserProfile userProfile) {
-        this.createdBy = userProfile;
+    public void setCreator(UserProfile userProfile) {
+        this.creator = userProfile;
     }
 
-    public Ticket createdBy(UserProfile userProfile) {
-        this.setCreatedBy(userProfile);
+    public Ticket creator(UserProfile userProfile) {
+        this.setCreator(userProfile);
         return this;
     }
 

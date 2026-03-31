@@ -97,7 +97,7 @@ public class TicketQueryService extends QueryService<Ticket> {
                 ),
                 buildSpecification(criteria.getProjectId(), root -> root.join(Ticket_.project, JoinType.LEFT).get(Project_.id)),
                 buildSpecification(criteria.getClientId(), root -> root.join(Ticket_.client, JoinType.LEFT).get(Client_.id)),
-                buildSpecification(criteria.getCreatedById(), root -> root.join(Ticket_.createdBy, JoinType.LEFT).get(UserProfile_.id)),
+                buildSpecification(criteria.getCreatedById(), root -> root.join(Ticket_.creator, JoinType.LEFT).get(UserProfile_.id)),
                 buildSpecification(criteria.getAssignedToId(), root -> root.join(Ticket_.assignedTo, JoinType.LEFT).get(UserProfile_.id))
             );
         }

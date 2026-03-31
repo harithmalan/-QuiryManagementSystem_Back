@@ -99,6 +99,7 @@ public class EntityAuditEvent implements Serializable {
     private String action;
 
     @Lob
+    @org.hibernate.annotations.JdbcTypeCode(java.sql.Types.LONGVARCHAR)
     @Column(name = "entity_value")
     @org.springframework.data.elasticsearch.annotations.MultiField(
         mainField = @org.springframework.data.elasticsearch.annotations.Field(
