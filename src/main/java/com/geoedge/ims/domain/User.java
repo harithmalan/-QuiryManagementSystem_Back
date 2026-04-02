@@ -67,6 +67,12 @@ public class User extends AbstractAuditingEntity<String> implements Serializable
     private String imageUrl;
 
     @JsonIgnore
+    @NotNull
+    @Size(min = 60, max = 60)
+    @Column(name = "password_hash", length = 60, nullable = false)
+    private String password;
+
+    @JsonIgnore
     @ManyToMany
     @JoinTable(
         name = "jhi_user_authority",
@@ -124,6 +130,14 @@ public class User extends AbstractAuditingEntity<String> implements Serializable
 
     public void setImageUrl(String imageUrl) {
         this.imageUrl = imageUrl;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     public boolean isActivated() {

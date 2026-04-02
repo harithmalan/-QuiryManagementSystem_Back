@@ -6,9 +6,13 @@ import com.geoedge.ims.domain.User;
 import com.geoedge.ims.repository.AuthorityRepository;
 import com.geoedge.ims.repository.UserRepository;
 import com.geoedge.ims.repository.search.UserSearchRepository;
+import com.geoedge.ims.security.AuthoritiesConstants;
 import com.geoedge.ims.security.SecurityUtils;
 import com.geoedge.ims.service.dto.AdminUserDTO;
 import com.geoedge.ims.service.dto.UserDTO;
+import com.geoedge.ims.web.rest.errors.EmailAlreadyUsedException;
+import com.geoedge.ims.web.rest.errors.InvalidPasswordException;
+import com.geoedge.ims.web.rest.errors.LoginAlreadyUsedException;
 import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -19,6 +23,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Service;
@@ -41,16 +46,20 @@ public class UserService {
 
     private final CacheManager cacheManager;
 
+    private final PasswordEncoder passwordEncoder;
+
     public UserService(
         UserRepository userRepository,
         UserSearchRepository userSearchRepository,
         AuthorityRepository authorityRepository,
-        CacheManager cacheManager
+        CacheManager cacheManager,
+        PasswordEncoder passwordEncoder
     ) {
         this.userRepository = userRepository;
         this.userSearchRepository = userSearchRepository;
         this.authorityRepository = authorityRepository;
         this.cacheManager = cacheManager;
+        this.passwordEncoder = passwordEncoder;
     }
 
     /**
@@ -78,6 +87,52 @@ public class UserService {
                 this.clearUserCaches(user);
                 LOG.debug("Changed Information for User: {}", user);
             });
+    }
+
+    /**
+     * Create a new user.
+     *
+     * @param login login of the user.
+     * @param email email of the user.
+     * @param password password of the user.
+     * @param firstName first name of the user.
+     * @param lastName last name of the user.
+     * @param langKey language key.
+     * @return the created user.
+     * @throws InvalidPasswordException if password is invalid.
+     * @throws EmailAlreadyUsedException if email is already used.
+     * @throws LoginAlreadyUsedException if login is already used.
+     */
+    @Transactional
+    public User createUser(String login, String email, String password, String firstName, String lastName, String langKey) {
+        if (userRepository.findOneByLogin(login.toLowerCase()).isPresent()) {
+            throw new LoginAlreadyUsedException();
+        }
+        if (userRepository.findOneByEmailIgnoreCase(email).isPresent()) {
+            throw new EmailAlreadyUsedException();
+        }
+        User newUser = new User();
+        String encryptedPassword = passwordEncoder.encode(password);
+        newUser.setId(java.util.UUID.randomUUID().toString());
+        newUser.setLogin(login.toLowerCase());
+        newUser.setPassword(encryptedPassword);
+        newUser.setFirstName(firstName);
+        newUser.setLastName(lastName);
+        if (email != null) {
+            newUser.setEmail(email.toLowerCase());
+        }
+        newUser.setImageUrl(null);
+        newUser.setActivated(false);
+        newUser.setLangKey(langKey == null ? Constants.DEFAULT_LANGUAGE : langKey);
+        // set authorities
+        Set<Authority> authorities = new HashSet<>();
+        authorityRepository.findById(AuthoritiesConstants.USER).ifPresent(authorities::add);
+        newUser.setAuthorities(authorities);
+        userRepository.save(newUser);
+        userSearchRepository.index(newUser);
+        this.clearUserCaches(newUser);
+        LOG.debug("Created Information for User: {}", newUser);
+        return newUser;
     }
 
     @Transactional(readOnly = true)

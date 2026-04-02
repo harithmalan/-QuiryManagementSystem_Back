@@ -32,5 +32,6 @@
     <include file="config/liquibase/changelog/20260330110743_added_entity_constraints_Notification.xml" relativeToChangelogFile="false"/>
     <!-- jhipster-needle-liquibase-add-constraints-changelog - JHipster will add liquibase constraints changelogs here -->
     <include file="config/liquibase/changelog/20260331000001_add_audit_columns_to_all_entities.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20260402000000_add_password_to_user.xml" relativeToChangelogFile="false"/>
     <!-- jhipster-needle-liquibase-add-incremental-changelog - JHipster will add incremental liquibase changelogs here -->
 </databaseChangeLog>
