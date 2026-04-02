@@ -54,6 +54,7 @@ dependencies {
     implementation libs.jhipster.framework
     implementation libs.mapstruct
     implementation libs.springdoc.openapi.starter.webmvc.api
+    implementation 'org.keycloak:keycloak-admin-client:26.0.0'
     implementation "org.springframework.boot:spring-boot-h2console"
     implementation "org.springframework.boot:spring-boot-jackson2"
     implementation "org.springframework.boot:spring-boot-starter"
@@ -117,3 +118,5 @@ dependencies {
     developmentOnly "org.springframework.boot:spring-boot-docker-compose"
     // jhipster-needle-gradle-dependency - JHipster will add additional dependencies here
 }
+
+

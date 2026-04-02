@@ -232,3 +232,14 @@ jhipster:
 # ===================================================================
 
 # application:
+
+keycloak:
+  admin:
+    realm: master
+    client-id: admin-cli
+    username: admin
+    password: admin
+    client-secret: ''
+  password-verification:
+    client-id: web_app
+    client-secret: ''
