@@ -95,6 +95,7 @@ public class SecurityConfiguration {
                     .requestMatchers("/api/register").permitAll()
                     .requestMatchers("/api/activate").permitAll()
                     .requestMatchers("/api/account/reset-password/**").permitAll()
+                    .requestMatchers("/api/user-profiles/me").authenticated()
                     .requestMatchers("/api/user-management/**").hasAuthority(AuthoritiesConstants.ADMIN)
                     .requestMatchers("/api/admin/**").hasAuthority(AuthoritiesConstants.ADMIN)
                     .requestMatchers("/api/**").authenticated()
