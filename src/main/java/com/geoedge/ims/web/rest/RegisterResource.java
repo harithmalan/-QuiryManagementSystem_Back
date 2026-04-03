@@ -2,7 +2,9 @@ package com.geoedge.ims.web.rest;
 
 import com.geoedge.ims.domain.User;
 import com.geoedge.ims.service.KeycloakUserService;
+import com.geoedge.ims.service.UserProfileService;
 import com.geoedge.ims.service.UserService;
+import com.geoedge.ims.service.dto.UserProfileDTO;
 import com.geoedge.ims.web.rest.errors.EmailAlreadyUsedException;
 import com.geoedge.ims.web.rest.errors.InvalidPasswordException;
 import com.geoedge.ims.web.rest.errors.LoginAlreadyUsedException;
@@ -11,6 +13,8 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.io.Serial;
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -30,10 +34,12 @@ public class RegisterResource {
     private static final Logger LOG = LoggerFactory.getLogger(RegisterResource.class);
 
     private final UserService userService;
+    private final UserProfileService userProfileService;
     private final KeycloakUserService keycloakUserService;
 
-    public RegisterResource(UserService userService, KeycloakUserService keycloakUserService) {
+    public RegisterResource(UserService userService, UserProfileService userProfileService, KeycloakUserService keycloakUserService) {
         this.userService = userService;
+        this.userProfileService = userProfileService;
         this.keycloakUserService = keycloakUserService;
     }
 
@@ -59,6 +65,19 @@ public class RegisterResource {
         );
 
         try {
+            UserProfileDTO profileDTO = new UserProfileDTO();
+            profileDTO.setKeycloakId(resolveTemporaryKeycloakId(user, registerUserDTO.email));
+            profileDTO.setFirstName(registerUserDTO.firstName != null ? registerUserDTO.firstName : registerUserDTO.login);
+            profileDTO.setLastName(registerUserDTO.lastName != null ? registerUserDTO.lastName : "");
+            profileDTO.setEmail(registerUserDTO.email);
+            profileDTO.setIsActive(true);
+            userProfileService.save(profileDTO);
+            LOG.info("UserProfile created for new user: {}", registerUserDTO.login);
+        } catch (Exception e) {
+            LOG.error("Failed to create UserProfile for {}: {}", registerUserDTO.login, e.getMessage());
+        }
+
+        try {
             keycloakUserService.createUser(
                 registerUserDTO.login,
                 registerUserDTO.email,
@@ -76,6 +95,14 @@ public class RegisterResource {
         }
 
         return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    private String resolveTemporaryKeycloakId(User user, String email) {
+        String login = user.getLogin();
+        if (login != null && login.length() <= 36) {
+            return login;
+        }
+        return UUID.nameUUIDFromBytes(email.getBytes(StandardCharsets.UTF_8)).toString();
     }
 
     static class RegisterUserDTO {

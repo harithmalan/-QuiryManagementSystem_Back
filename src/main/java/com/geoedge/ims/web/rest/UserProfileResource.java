@@ -18,11 +18,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -188,7 +190,7 @@ public class UserProfileResource {
     }
 
     /**
-     * {@code GET /user-profiles/me} : get the current user's profile by Keycloak subject.
+     * {@code GET /user-profiles/me} : get the current user's profile.
      *
      * @param jwt the authenticated JWT.
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the userProfileDTO,
@@ -196,18 +198,39 @@ public class UserProfileResource {
      */
     @GetMapping("/me")
     public ResponseEntity<UserProfileDTO> getCurrentUserProfile(@AuthenticationPrincipal Jwt jwt) {
+        if (jwt == null) {
+            return ResponseEntity.status(401).build();
+        }
+
         String keycloakId = jwt.getSubject();
-        LOG.debug("REST request to get UserProfile for current user: {}", keycloakId);
+        String email = jwt.getClaimAsString("email");
 
-        Optional<UserProfileDTO> result = userProfileRepository
-            .findAllWithEagerRelationships()
-            .stream()
-            .filter(userProfile -> keycloakId.equals(userProfile.getKeycloakId()))
-            .map(userProfile -> userProfileService.findOne(userProfile.getId()))
-            .flatMap(Optional::stream)
-            .findFirst();
+        LOG.debug("Looking up profile for keycloakId={} email={}", keycloakId, email);
 
-        return result.map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
+        UserProfileCriteria keycloakCriteria = new UserProfileCriteria();
+        keycloakCriteria.keycloakId().setEquals(keycloakId);
+        List<UserProfileDTO> results = userProfileQueryService.findByCriteria(keycloakCriteria, PageRequest.of(0, 1)).getContent();
+
+        if (results.isEmpty() && StringUtils.hasText(email)) {
+            UserProfileCriteria emailCriteria = new UserProfileCriteria();
+            emailCriteria.email().setEquals(email);
+            results = userProfileQueryService.findByCriteria(emailCriteria, PageRequest.of(0, 1)).getContent();
+
+            if (!results.isEmpty()) {
+                UserProfileDTO profile = results.get(0);
+                if (!Objects.equals(profile.getKeycloakId(), keycloakId)) {
+                    profile.setKeycloakId(keycloakId);
+                    profile = userProfileService.save(profile);
+                }
+                results = List.of(profile);
+            }
+        }
+
+        if (results.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(results.get(0));
     }
 
     /**
